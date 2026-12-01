@@ -179,6 +179,9 @@
     }
     document.getElementById("cart-total").textContent = rub(total);
     var send = document.getElementById("cart-send");
+    send.href = lines.length ? waLink(orderMessage()) : "#";
+    send.target = "_blank";
+    send.rel = "noopener";
     send.classList.toggle("is-disabled", !lines.length);
     send.setAttribute("aria-disabled", String(!lines.length));
   }
@@ -216,13 +219,14 @@
     else if (t.hasAttribute("data-open-cart")) { e.preventDefault(); openCart(); }
     else if (t.hasAttribute("data-close-cart")) closeCart();
     else if (t.id === "cart-send") {
-      e.preventDefault();
-      if (!cartLines().length) return;
-      window.open(waLink(orderMessage()), "_blank", "noopener");
+      if (!cartLines().length) e.preventDefault();
     } else if (t.classList.contains("nav-toggle")) {
       var open = document.body.classList.toggle("nav-open");
       t.setAttribute("aria-expanded", String(open));
     }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "cart-note") renderCart();
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && drawer && !drawer.hidden) closeCart();
