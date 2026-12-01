@@ -20,7 +20,7 @@
   /* ---------- Карточка десерта ---------- */
   function card(item) {
     var visual = item.photo
-      ? '<img src="' + esc(item.photo) + '" alt="" loading="lazy">'
+      ? '<img src="' + esc(item.photo) + '" alt="" loading="lazy" decoding="async">'
       : '<span class="no-photo"><img src="assets/img/logo-mark.svg" alt=""></span>';
     var order = waLink("Здравствуйте! Хочу заказать: " + item.name);
     return (

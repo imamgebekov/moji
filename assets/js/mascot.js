@@ -19,6 +19,13 @@
   try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // запускаемся, когда страница уже загрузилась и браузер свободен, чтобы не мешать первому скроллу
+  function later(fn) {
+    if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 2500 }); else setTimeout(fn, 1200);
+  }
+  if (document.readyState === "complete") later(start); else window.addEventListener("load", function () { later(start); });
+
+  function start() {
   var stage = document.createElement("div");
   stage.className = "pals" + (reduce ? " is-still" : "");
   stage.innerHTML =
@@ -37,32 +44,43 @@
   /* ---------- состояние ---------- */
   var ck = { x: 24, dir: 1, target: null, speed: 55 };
   var cl = { x: 8, y: 120, tx: 8, ty: 120, follow: true, ease: 1.6 };
-  function cw() { return cookie.offsetWidth; }
-  function clw() { return cloud.offsetWidth; }
-  function maxX(w) { return window.innerWidth - w - 12; }
+  var size = {};
+  function measure() {
+    size.cw = cookie.offsetWidth; size.ch = cookie.offsetHeight;
+    size.clw = cloud.offsetWidth; size.clh = cloud.offsetHeight;
+    size.vw = window.innerWidth; size.vh = window.innerHeight;
+  }
+  measure();
+  function cw() { return size.cw; }
+  function clw() { return size.clw; }
+  function maxX(w) { return size.vw - w - 12; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
+  var shownDir = 0;
   function render() {
     cookie.style.transform = "translate3d(" + ck.x.toFixed(1) + "px,0,0)";
     cloud.style.transform = "translate3d(" + cl.x.toFixed(1) + "px," + (-cl.y).toFixed(1) + "px,0)";
-    cookie.style.setProperty("--dir", ck.dir);
+    if (shownDir !== ck.dir) { shownDir = ck.dir; cookie.style.setProperty("--dir", ck.dir); }
   }
   render();
 
   /* ---------- глаза следят за курсором ---------- */
   var looking = null;
-  function look(el, g, px, py, k) {
-    var r = el.getBoundingClientRect();
-    var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+  // координаты считаем из своего состояния, без чтения раскладки страницы
+  function look(g, cx, cy, px, py, k, sx) {
+    var dx = px - cx, dy = py - cy;
     var d = Math.max(1, Math.hypot(dx, dy)), m = Math.min(k, d / 25);
-    var sx = el === cookie ? ck.dir : 1; // печенька может быть отзеркалена
     g.style.transform = "translate(" + (dx / d * m * sx).toFixed(1) + "px," + (dy / d * m).toFixed(1) + "px)";
   }
-  function lookAt(px, py) { look(cookie, ckEyes, px, py, 14); look(cloud, clEyes, px, py, 16); }
-  if (!reduce) {
-    document.addEventListener("pointermove", function (e) { looking = [e.clientX, e.clientY]; }, { passive: true });
+  function lookAt(px, py) {
+    look(ckEyes, ck.x + size.cw / 2, size.vh - 6 - size.ch * .65, px, py, 14, ck.dir);
+    look(clEyes, cl.x + size.clw / 2, size.vh - cl.y - size.clh / 2, px, py, 16, 1);
   }
+  if (!reduce) {
+    document.addEventListener("pointermove", function (e) { looking = [e.clientX, e.clientY]; lookDirty = true; kick(); }, { passive: true });
+  }
+  var lookDirty = false;
 
   /* ---------- моргание ---------- */
   function blink(el) {
@@ -77,7 +95,10 @@
   }
 
   /* ---------- мелкие эффекты ---------- */
-  function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function retrigger(el, cls) {
+    el.classList.remove(cls);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add(cls); }); });
+  }
   function hop() { if (!reduce) retrigger(cookie, "is-hop"); }
   function particle(kind, x, y, extra) {
     var p = document.createElement("i");
@@ -90,7 +111,7 @@
   }
   function heart(x, y) { particle("heart", x, y); }
   function crumbs() {
-    var cx = ck.x + cw() * (ck.dir > 0 ? .25 : .75), cy = cookie.offsetHeight * .8;
+    var cx = ck.x + cw() * (ck.dir > 0 ? .25 : .75), cy = size.ch * .8;
     for (var i = 0; i < 5; i++) particle("crumb", cx + rnd(-10, 10), cy, { "--dx": rnd(-40, 40) + "px", "--dy": rnd(20, 50) + "px", "--r": rnd(-180, 180) + "deg" });
   }
   function say(text, ms) {
@@ -107,6 +128,7 @@
     ck.target = x;
     ck.dir = x >= ck.x ? 1 : -1;
     cookie.classList.add("is-walk");
+    kick();
     return new Promise(function (r) { arrive = r; });
   }
   function cloudTo(x, y, ease) {
@@ -114,15 +136,22 @@
     cl.tx = Math.max(8, Math.min(maxX(clw()) + 4, x));
     cl.ty = y;
     cl.ease = ease || 1.6;
+    kick();
     return new Promise(function (r) {
       (function check() {
         if (Math.abs(cl.x - cl.tx) < 4 && Math.abs(cl.y - cl.ty) < 4) r(); else setTimeout(check, 80);
       })();
     });
   }
-  function follow() { cl.follow = true; cl.ease = 1.6; }
+  function follow() { cl.follow = true; cl.ease = 1.6; kick(); }
 
-  var last = 0;
+  // кадр считается только пока кто-то двигается; в покое цикл засыпает
+  var last = 0, ticking = false;
+  function kick() {
+    if (ticking || reduce) return;
+    ticking = true; last = 0;
+    requestAnimationFrame(frame);
+  }
   function frame(t) {
     var dt = Math.min(50, t - (last || t)) / 1000; last = t;
     if (ck.target !== null) {
@@ -141,20 +170,23 @@
     cl.x += (cl.tx - cl.x) * k;
     cl.y += (cl.ty - cl.y) * k;
     render();
-    if (looking) lookAt(looking[0], looking[1]);
-    requestAnimationFrame(frame);
+    var moving = ck.target !== null || Math.abs(cl.tx - cl.x) > .3 || Math.abs(cl.ty - cl.y) > .3;
+    if (looking && (moving || lookDirty)) { lookAt(looking[0], looking[1]); lookDirty = false; }
+    if (moving && !document.hidden) requestAnimationFrame(frame); else ticking = false;
   }
 
   /* ---------- не стоять над кнопками ---------- */
   function blocks(el) {
     var r = el.getBoundingClientRect(), hit = false;
-    stage.style.visibility = "hidden";
     [[r.left + r.width * .2, r.top + r.height * .3], [r.right - r.width * .2, r.top + r.height * .3],
      [r.left + r.width / 2, r.bottom - 8]].forEach(function (pt) {
-      var e = document.elementFromPoint(pt[0], pt[1]);
-      if (e && e.closest("a, button, input, select, textarea, iframe, label")) hit = true;
+      var list = document.elementsFromPoint(pt[0], pt[1]);
+      for (var i = 0; i < list.length; i++) {
+        if (stage.contains(list[i])) continue; // себя пропускаем
+        if (list[i].closest("a, button, input, select, textarea, iframe, label")) hit = true;
+        break;
+      }
     });
-    stage.style.visibility = "";
     return hit;
   }
   async function settle() {
@@ -212,7 +244,7 @@
       follow();
     },
     nap: async function () {
-      cl.follow = false; cl.tx = cl.x; cl.ty = 150; cl.ease = .6;
+      cl.follow = false; cl.tx = cl.x; cl.ty = 150; cl.ease = .6; kick();
       cloud.classList.add("is-sleep");
       await wait(rnd(2200, 3200));
       var x = cl.x + clw() / 2 - cw() / 2;
@@ -229,23 +261,42 @@
   var order = ["stroll", "stroll", "sprinkles", "stroll", "hearts", "stroll", "hide", "stroll", "nap"];
 
   var busy = false;
+  async function play(name) {
+    busy = true;
+    try { await scenes[name](); await settle(); } catch (e) {}
+    busy = false;
+  }
   async function run() {
     while (true) {
       await wait(rnd(5000, 9000));
       if (busy || document.hidden || stage.matches(":hover")) continue;
-      busy = true;
-      var name = Math.random() < .5 ? order[Math.floor(Math.random() * order.length)] : "stroll";
-      try { await scenes[name](); await settle(); } catch (e) {}
-      busy = false;
+      await play(Math.random() < .5 ? order[Math.floor(Math.random() * order.length)] : "stroll");
     }
+  }
+  // показ всех сценок подряд: ссылка с ?scenes, или двойное нажатие на печеньку
+  var showList = ["sprinkles", "hearts", "hide", "nap"], showI = 0;
+  function nextScene() {
+    if (busy) return;
+    var name = showList[showI++ % showList.length];
+    say(["Посыпка!", "Сердечко", "Прятки", "Тихий час"][showList.indexOf(name)], 1400);
+    play(name);
+  }
+  async function demo() {
+    while (true) { await wait(1200); if (!busy && !document.hidden) { nextScene(); await wait(500); while (busy) await wait(200); } }
   }
 
   /* ---------- взаимодействие ---------- */
   var phrases = ["Привет! Я печенька Moji", "Облачко, догоняй!", "Торт к празднику?", "Витрина с 9:00 до 21:00"];
   var pi = 0;
   cookie.querySelector("svg").addEventListener("pointerenter", function () { hop(); });
+  var clickT;
   cookie.querySelector("svg").addEventListener("click", function () {
-    hop(); crumbs(); say(phrases[pi++ % phrases.length]);
+    // одиночное нажатие — фраза, двойное — следующая сценка
+    clearTimeout(clickT);
+    clickT = setTimeout(function () { hop(); crumbs(); say(phrases[pi++ % phrases.length]); }, 260);
+  });
+  cookie.querySelector("svg").addEventListener("dblclick", function (e) {
+    e.preventDefault(); clearTimeout(clickT); nextScene();
   });
   stage.querySelector(".pals-hide").addEventListener("click", function () {
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
@@ -253,12 +304,13 @@
     setTimeout(function () { stage.remove(); }, 400);
   });
   window.addEventListener("resize", function () {
+    measure();
     ck.x = Math.min(ck.x, Math.max(12, maxX(cw())));
-    render();
+    render(); kick();
   });
 
   if (reduce) return;
-  requestAnimationFrame(frame);
+  kick();
   var scrollT;
   window.addEventListener("scroll", function () {
     clearTimeout(scrollT);
@@ -266,5 +318,7 @@
   }, { passive: true });
   if (location.hash === "#pals") window.MOJI_PALS = scenes; // для проверки сценок
   busy = true;
-  wait(600).then(settle).then(function () { busy = false; run(); });
+  var isDemo = /[?&]scenes\b/.test(location.search);
+  settle().then(function () { busy = false; if (isDemo) demo(); else run(); });
+  }
 })();

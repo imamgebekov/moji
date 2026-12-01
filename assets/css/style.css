@@ -299,8 +299,10 @@ p { margin: 0; }
 /* ---------- Печенька и облачко: живые стикеры на главной ---------- */
 .pals { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none; }
 .pal { position: absolute; left: 0; bottom: 6px; will-change: transform; }
-.pal svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: auto; cursor: pointer;
-  filter: drop-shadow(0 0 1.5px rgba(246, 241, 233, .95)) drop-shadow(0 5px 6px rgba(22, 20, 15, .12)); }
+.pal svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+/* светлая обводка вместо фильтра тени: так стикер виден и на синем фоне, а перерисовка дешёвая */
+.pal svg path { stroke: var(--cream-light); stroke-width: 14px; stroke-linejoin: round; paint-order: stroke; }
+.pals { contain: layout style; }
 .pal-cookie { width: 70px; z-index: 1; }
 .pal-cloud { width: 82px; bottom: 0; z-index: 2; }
 .pal-cloud svg { pointer-events: none; }
