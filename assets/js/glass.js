@@ -10,15 +10,23 @@
   var stage = document.querySelector(".glass-stage");
   if (!stage) return;
   var lens = stage.querySelector(".glass-lens");
-  var inner = stage.querySelector(".glass-inner");
+  // слои с картинкой внутри линзы: основной и (для Safari) кольца по краю
+  var layers = [].slice.call(stage.querySelectorAll("[data-m]")).map(function (el) {
+    return { el: el.querySelector(".glass-inner"), m: parseFloat(el.dataset.m) };
+  });
+  var ua = navigator.userAgent;
+  var webkit = (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) ||
+    /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (webkit) stage.classList.add("is-rings");
+  else layers = layers.slice(0, 1);
   var filter = document.getElementById("glass-refract");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var W, H, L, M = 1.22; // размер сцены, размер линзы, увеличение
+  var W, H, L; // размер сцены и линзы
   function measure() {
     W = stage.offsetWidth; H = stage.offsetHeight;
     L = lens.offsetWidth;
-    inner.style.width = W + "px"; inner.style.height = H + "px";
+    layers.forEach(function (l) { l.el.style.width = W + "px"; l.el.style.height = H + "px"; });
     // карта смещения и область фильтра — по размеру линзы
     [filter].concat([].slice.call(filter.querySelectorAll("feImage"))).forEach(function (el) {
       el.setAttribute("width", L); el.setAttribute("height", L);
@@ -33,8 +41,8 @@
     lens.style.setProperty("--x", x.toFixed(1) + "px");
     lens.style.setProperty("--y", y.toFixed(1) + "px");
     lens.style.setProperty("--s", s.toFixed(4));
-    inner.style.transformOrigin = cx.toFixed(1) + "px " + cy.toFixed(1) + "px";
-    inner.style.transform = "translate(" + (-x).toFixed(1) + "px," + (-y).toFixed(1) + "px) scale(" + M + ")";
+    var o = cx.toFixed(1) + "px " + cy.toFixed(1) + "px", tr = "translate(" + (-x).toFixed(1) + "px," + (-y).toFixed(1) + "px) scale(";
+    layers.forEach(function (l) { l.el.style.transformOrigin = o; l.el.style.transform = tr + l.m + ")"; });
   }
   function target(t) {
     // плавный путь по логотипу

@@ -383,6 +383,13 @@ p { margin: 0; }
 .glass-view { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--cream-light); isolation: isolate; }
 .glass-fx { position: absolute; inset: 0; filter: url(#glass-refract); background: var(--cream-light); }
 .glass-inner { position: absolute; left: 0; top: 0; }
+/* Safari и все браузеры на iPhone: вместо SVG-фильтра — кольца с разным увеличением,
+   край линзы так же «ломает» картинку, как стекло */
+.glass-ring { display: none; position: absolute; inset: 0; background: var(--cream-light); }
+.glass-stage.is-rings .glass-fx { filter: none; }
+.glass-stage.is-rings .glass-ring { display: block; }
+.glass-ring-1 { -webkit-mask: radial-gradient(circle closest-side, transparent 66%, #000 69%); mask: radial-gradient(circle closest-side, transparent 66%, #000 69%); }
+.glass-ring-2 { -webkit-mask: radial-gradient(circle closest-side, transparent 85%, #000 88%); mask: radial-gradient(circle closest-side, transparent 85%, #000 88%); }
 /* блики и ободок: светлый край сверху, мягкий отсвет снизу, тонкая кромка */
 .glass-shine {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
