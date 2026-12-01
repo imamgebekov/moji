@@ -16,7 +16,8 @@
   if (!ART || !document.getElementById("showcase")) return; // только главная
 
   var KEY = "moji-pals-hidden";
-  try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
+  var isDemo = /[?&]scenes\b/.test(location.search);
+  try { if (!isDemo && localStorage.getItem(KEY) === "1") return; } catch (e) {}
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // запускаемся, когда страница уже загрузилась и браузер свободен, чтобы не мешать первому скроллу
@@ -176,10 +177,10 @@
   }
 
   /* ---------- не стоять над кнопками ---------- */
-  function blocks(el) {
-    var r = el.getBoundingClientRect(), hit = false;
-    [[r.left + r.width * .2, r.top + r.height * .3], [r.right - r.width * .2, r.top + r.height * .3],
-     [r.left + r.width / 2, r.bottom - 8]].forEach(function (pt) {
+  // облачко клики не перехватывает, поэтому проверяем только печеньку
+  function blockedAt(x) {
+    var top = size.vh - 6 - size.ch, hit = false;
+    [[x + size.cw * .3, top + size.ch * .35], [x + size.cw * .7, top + size.ch * .35], [x + size.cw * .5, top + size.ch * .9]].forEach(function (pt) {
       var list = document.elementsFromPoint(pt[0], pt[1]);
       for (var i = 0; i < list.length; i++) {
         if (stage.contains(list[i])) continue; // себя пропускаем
@@ -189,12 +190,15 @@
     });
     return hit;
   }
+  // если стоим над кнопкой или ссылкой — отходим к ближайшему свободному месту, если оно есть
   async function settle() {
-    for (var i = 0; i < 6 && (blocks(cookie) || blocks(cloud)); i++) {
-      follow();
-      await walkTo(rnd(12, maxX(cw())));
-      await wait(700);
+    if (isDemo || ck.target !== null || !blockedAt(ck.x)) return;
+    var best = null, lim = maxX(cw());
+    for (var i = 0; i <= 10; i++) {
+      var x = 12 + (lim - 12) * i / 10;
+      if (!blockedAt(x) && (best === null || Math.abs(x - ck.x) < Math.abs(best - ck.x))) best = x;
     }
+    if (best !== null) { follow(); await walkTo(best); }
   }
 
   /* ---------- сценки ---------- */
@@ -318,7 +322,6 @@
   }, { passive: true });
   if (location.hash === "#pals") window.MOJI_PALS = scenes; // для проверки сценок
   busy = true;
-  var isDemo = /[?&]scenes\b/.test(location.search);
   settle().then(function () { busy = false; if (isDemo) demo(); else run(); });
   }
 })();
