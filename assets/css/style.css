@@ -171,16 +171,37 @@ p { margin: 0; }
 .page-head h1 { font-size: clamp(44px, 7vw, 96px); }
 .page-head p { color: var(--muted); max-width: 48ch; margin-top: 22px; font-size: 18px; }
 .tabs-bar { position: sticky; top: 78px; z-index: 30; background: color-mix(in srgb, var(--cream) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-block: 1px solid var(--line); }
-.tabs { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+.tabs { position: relative; display: flex; gap: 4px; padding: 10px 0; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
-  flex: none; padding: 18px 0; border: 0; border-bottom: 1.5px solid transparent; background: none; cursor: pointer;
-  font: 500 15px/1 var(--text); color: var(--muted); transition: color .2s, border-color .2s;
+  position: relative; z-index: 1; flex: none; padding: 11px 18px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 500 15px/1 var(--text); color: var(--muted); transition: color .35s;
 }
 .tabs button:hover { color: var(--ink); }
-.tabs button { position: relative; border-bottom: 0; }
 .tabs button[aria-selected="true"] { color: var(--blue); }
-.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--blue); }
+/* стеклянная капля под активной вкладкой, как линза на первом экране */
+.tab-drop {
+  --glint: 0;
+  position: absolute; left: 0; top: 10px; bottom: 10px; width: 0; border-radius: 999px; pointer-events: none; transform-origin: 50% 50%;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(246, 241, 233, .25) 60%, rgba(1, 44, 211, .06));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1.5px 3px rgba(1, 44, 211, .14), inset 0 0 0 1px rgba(255, 255, 255, .55),
+    inset 3px 0 6px -4px rgba(1, 44, 211, .25), inset -3px 0 6px -4px rgba(1, 44, 211, .25),
+    0 8px 18px -10px rgba(1, 44, 211, .45), 0 1px 2px rgba(22, 20, 15, .08);
+  backdrop-filter: blur(4px) saturate(1.8); -webkit-backdrop-filter: blur(4px) saturate(1.8);
+}
+.tab-drop::after {       /* блик бежит по капле, когда она в движении */
+  content: ""; position: absolute; left: 14%; right: 14%; top: 3px; height: 34%; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, calc(.55 + var(--glint) * .45)), transparent);
+  opacity: calc(.55 + var(--glint) * .45);
+}
+#menu-grid .dish, #menu-grid h2 { animation: dish-in .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+#menu-grid { transition: opacity .18s ease, transform .18s ease; }
+#menu-grid.is-leaving { opacity: 0; transform: translateY(6px); }
+@keyframes dish-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { #menu-grid .dish, #menu-grid h2 { animation: none; } #menu-grid { transition: none; } }
 .menu-wrap { padding-bottom: clamp(80px, 10vw, 140px); }
 .menu-group { padding-top: 64px; }
 .menu-group h2 { font-size: clamp(24px, 2.6vw, 34px); margin-bottom: 36px; }
