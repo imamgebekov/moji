@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moji — кондитерская в Махачкале</title>
+<meta name="description" content="Торты, тарты, эклеры и десерты каждый день. Заказ и доставка через WhatsApp. Махачкала, ул. Хизроева, 68а/1.">
+<meta name="theme-color" content="#1f3bd2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<header class="site-header on-blue">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Moji, на главную">moji<small>кондитерская</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню сайта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Разделы">
+      <a href="menu.html">Меню</a>
+      <a href="index.html#cake">Торт на заказ</a>
+      <a href="index.html#b2b">Для кофеен</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <button class="cart-btn" type="button" data-open-cart><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="cart-label">Заказ</span><span class="badge" data-cart-count hidden>0</span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero on-blue">
+  <div class="wrap">
+    <h1 class="wordmark" aria-label="Moji"><span>m</span><span>o</span><span>j</span><span>i</span></h1>
+    <p class="hero-sub">кондитерская в махачкале</p>
+    <div class="hero-row">
+      <div>
+        <p class="hero-lead">Торты, тарты и эклеры, которые мы печём каждое утро. Заберите с витрины или закажите доставку.</p>
+        <div class="hero-actions">
+          <a class="btn btn-white" href="menu.html">Смотреть меню</a>
+          <a class="btn btn-ghost" data-wa="Здравствуйте! Хочу сделать заказ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5 5.4l1.2-1.2 2 1-.4 1.5c-4.3.4-8.6-3.9-8.3-8.2l1.5-.4 1 2z"/></svg>Написать в WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-plates" aria-hidden="true">
+        <div class="plate" data-illo="tart"></div>
+        <div class="plate" data-illo="cake"></div>
+        <div class="plate" data-illo="eclair"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="Коротко о нас">
+  <div class="wrap">
+    <div class="fact"><b>С 9:00 до 21:00</b><span>Каждый день, без выходных</span></div>
+    <div class="fact"><b>Хизроева, 68а/1</b><span>Вход с Агасиева, 31а</span></div>
+    <div class="fact"><b>Доставка по городу</b><span>Оформляем в <a data-wa="Здравствуйте! Хочу оформить доставку">WhatsApp</a></span></div>
+  </div>
+</section>
+
+<section class="section" id="showcase-section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Сегодня на витрине</h2>
+      <a class="btn btn-ghost" href="menu.html">Всё меню</a>
+    </div>
+    <div class="dishes" id="showcase"></div>
+  </div>
+</section>
+
+<section class="section custom" id="cake">
+  <div class="wrap custom-grid">
+    <div class="plate" data-illo="cake" aria-hidden="true"></div>
+    <div>
+      <h2>Торт на заказ</h2>
+      <p class="custom-intro">На день рождения, свадьбу или просто так. Подберём начинку и оформление под ваш праздник.</p>
+      <ol class="steps">
+        <li><div><b>Напишите нам</b><span>Дата, количество гостей и пожелания по вкусу</span></div></li>
+        <li><div><b>Согласуем дизайн</b><span>Пришлите референс или доверьтесь нам. Назовём точную цену</span></div></li>
+        <li><div><b>Заберите или получите доставкой</b><span>Торт будет готов к нужному часу</span></div></li>
+      </ol>
+      <a class="btn btn-solid" data-wa="Здравствуйте! Хочу заказать торт. Дата: , гостей: "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5 5.4l1.2-1.2 2 1-.4 1.5c-4.3.4-8.6-3.9-8.3-8.2l1.5-.4 1 2z"/></svg>Обсудить торт</a>
+    </div>
+  </div>
+</section>
+
+<section class="section b2b on-blue" id="b2b">
+  <div class="wrap b2b-grid">
+    <div>
+      <h2>Десерты для кофеен и ресторанов</h2>
+      <p class="b2b-intro">Поставляем свежую выпечку и десерты в заведения Махачкалы. Стабильное качество, понятный график, оптовые цены.</p>
+      <a class="btn btn-white" data-wa="Здравствуйте! Интересует сотрудничество для заведения"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5 5.4l1.2-1.2 2 1-.4 1.5c-4.3.4-8.6-3.9-8.3-8.2l1.5-.4 1 2z"/></svg>Запросить прайс</a>
+    </div>
+    <ul class="b2b-list">
+      <li><b>Ежедневные поставки</b><span>Утром привезём на вашу витрину</span></li>
+      <li><b>Ассортимент под вас</b><span>Тарты, эклеры, чизкейки, круассаны, десерты в стаканах</span></li>
+      <li><b>Дегустация перед стартом</b><span>Привезём сет, чтобы вы выбрали позиции</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="visit">
+  <div class="wrap">
+    <div class="visit-grid">
+      <div class="visit-info on-blue">
+        <h2>Заходите на кофе и десерт</h2>
+        <dl>
+          <div><dt>Адрес</dt><dd>Махачкала, ул. Хизроева, 68а/1<br>вход с Агасиева, 31а</dd></div>
+          <div><dt>Часы работы</dt><dd>Ежедневно с 9:00 до 21:00</dd></div>
+          <div><dt>Заказ и доставка</dt><dd><a data-phone>+7 988 777-05-12</a></dd></div>
+        </dl>
+        <div class="hero-actions">
+          <a class="btn btn-white" data-wa="Здравствуйте! Хочу оформить доставку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5 5.4l1.2-1.2 2 1-.4 1.5c-4.3.4-8.6-3.9-8.3-8.2l1.5-.4 1 2z"/></svg>Написать в WhatsApp</a>
+        </div>
+      </div>
+      <div class="map">
+        <iframe src="https://yandex.ru/map-widget/v1/?text=%D0%9C%D0%B0%D1%85%D0%B0%D1%87%D0%BA%D0%B0%D0%BB%D0%B0%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%A5%D0%B8%D0%B7%D1%80%D0%BE%D0%B5%D0%B2%D0%B0%2C%2068%D0%B0%2F1&amp;z=16" title="Кондитерская Moji на карте Махачкалы" loading="lazy" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer on-blue">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-word" aria-hidden="true">moji</div>
+      <div>
+        <h3>Приходите</h3>
+        <ul>
+          <li>Махачкала, ул. Хизроева, 68а/1</li>
+          <li>Ежедневно с 9:00 до 21:00</li>
+          <li><a href="contacts.html">Как нас найти</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Пишите и звоните</h3>
+        <ul>
+          <li><a data-wa="Здравствуйте! Хочу сделать заказ">WhatsApp</a></li>
+          <li><a data-phone>+7 988 777-05-12</a></li>
+          <li><a href="https://www.instagram.com/bkry.moji/" target="_blank" rel="noopener">Instagram @bkry.moji</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-small">© <span id="year">2026</span> Кондитерская Moji. Цены на сайте ориентировочные, точную сумму подтвердим в WhatsApp.</p>
+  </div>
+</footer>
+
+<div class="cart" id="cart" hidden>
+  <button class="cart-scrim" type="button" data-close-cart aria-label="Закрыть заказ" tabindex="-1"></button>
+  <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div class="cart-top on-blue">
+      <h2 id="cart-title">Ваш заказ</h2>
+      <button class="cart-close" type="button" data-close-cart aria-label="Закрыть">×</button>
+    </div>
+    <div id="cart-list"></div>
+    <div class="cart-bottom">
+      <label for="cart-note">Комментарий: дата, время, надпись на торте, доставка</label>
+      <textarea id="cart-note" placeholder="Например: заберу завтра в 18:00"></textarea>
+      <div class="cart-sum"><span>Примерно</span><strong id="cart-total">0 ₽</strong></div>
+      <a class="btn btn-solid" id="cart-send" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5 5.4l1.2-1.2 2 1-.4 1.5c-4.3.4-8.6-3.9-8.3-8.2l1.5-.4 1 2z"/></svg>Отправить в WhatsApp</a>
+      <p class="cart-hint">Откроется WhatsApp с готовым сообщением. Мы ответим, подтвердим наличие и сумму.</p>
+    </div>
+  </aside>
+</div>
+
+<script src="assets/js/menu-data.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
