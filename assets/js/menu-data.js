@@ -13,7 +13,8 @@
     featured  — true, чтобы показать на главной
 
   Фото у «Сникерса» и шоколадного торта подобраны по снимкам из Instagram — проверить.
-  Остальным позициям нужны фото.
+  Фото рулета, моти-кейка и тарта с малиной прислал Moji. Ещё 9 присланных фото лежат
+  в assets/img/photos/dessert-01…12.jpg и ждут, пока Moji скажет, какой это десерт.
 */
 
 window.MOJI_CONTACTS = {
@@ -36,19 +37,19 @@ window.MENU = [
   { id: "carrot", category: "cakes", name: "Торт морковный", price: 2000, unit: "торт" },
   { id: "chocolate", category: "cakes", name: "Торт шоколадный", price: 1700, photo: "assets/img/photos/chocolate-strawberry-cake.jpg", featured: true, unit: "торт" },
   { id: "banana-choco", category: "cakes", name: "Торт банан-шоколад", price: 1700, unit: "торт" },
-  { id: "custard", category: "cakes", name: "Торт заварной", price: 2400, featured: true, unit: "торт" },
+  { id: "custard", category: "cakes", name: "Торт заварной", price: 2400, unit: "торт" },
   { id: "milk-girl", category: "cakes", name: "Торт «Молочная девочка»", price: 1600, unit: "торт" },
   { id: "provence", category: "cakes", name: "Торт «Прованс»", price: 2000, unit: "торт" },
   { id: "frambini", category: "cakes", name: "Торт «Фрамбини»", price: 2200, unit: "торт" },
   { id: "kapriz", category: "cakes", name: "Каприз", price: 1200, unit: "торт" },
   { id: "pincher", category: "cakes", name: "Пинчер", price: 1200, unit: "торт" },
 
-  { id: "raspberry-tart", category: "tarts", name: "Тарт малина", price: 1700, featured: true, unit: "тарт" },
+  { id: "raspberry-tart", category: "tarts", name: "Тарт малина", price: 1700, photo: "assets/img/photos/raspberry-tart.jpg", featured: true, unit: "тарт" },
   { id: "banoffee-tart", category: "tarts", name: "Тарт баноффи", price: 1800, unit: "тарт" },
   { id: "pomegranate-tart", category: "tarts", name: "Тарт гранат", price: 1700, unit: "тарт" },
 
   { id: "milk-pie", category: "rolls", name: "Молочный пирог", price: 1600, unit: "пирог" },
-  { id: "meringue-roll", category: "rolls", name: "Меренговый рулет", price: 800, unit: "рулет" },
+  { id: "meringue-roll", category: "rolls", name: "Меренговый рулет", price: 800, photo: "assets/img/photos/meringue-roll.jpg", unit: "рулет" },
 
   { id: "trifle-classic", category: "cups", name: "Трайфл классический", price: 350, unit: "шт" },
   { id: "trifle-snickers", category: "cups", name: "Трайфл сникерс", price: 350, unit: "шт" },
@@ -57,5 +58,5 @@ window.MENU = [
 
   { id: "eclairs", category: "pieces", name: "Эклеры", price: 230, unit: "шт" },
   { id: "macarons", category: "pieces", name: "Макарунсы", price: 200, unit: "шт" },
-  { id: "mochi", category: "pieces", name: "Моти-кейк", price: 350, unit: "шт" },
+  { id: "mochi", category: "pieces", name: "Моти-кейк", price: 350, photo: "assets/img/photos/mochi.jpg", featured: true, unit: "шт" },
 ];
