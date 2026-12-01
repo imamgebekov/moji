@@ -385,13 +385,6 @@ p { margin: 0; }
 .glass-view { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--cream-light); isolation: isolate; }
 .glass-fx { position: absolute; inset: 0; filter: url(#glass-refract); background: var(--cream-light); }
 .glass-inner { position: absolute; left: 0; top: 0; }
-/* Safari и все браузеры на iPhone: вместо SVG-фильтра — кольца с разным увеличением,
-   край линзы так же «ломает» картинку, как стекло */
-.glass-ring { display: none; position: absolute; inset: 0; background: var(--cream-light); }
-.glass-stage.is-rings .glass-fx { filter: none; }
-.glass-stage.is-rings .glass-ring { display: block; }
-.glass-ring-1 { -webkit-mask: radial-gradient(circle closest-side, transparent 66%, #000 69%); mask: radial-gradient(circle closest-side, transparent 66%, #000 69%); }
-.glass-ring-2 { -webkit-mask: radial-gradient(circle closest-side, transparent 85%, #000 88%); mask: radial-gradient(circle closest-side, transparent 85%, #000 88%); }
 /* блики и ободок: светлый край сверху, мягкий отсвет снизу, тонкая кромка */
 .glass-shine {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
@@ -405,15 +398,6 @@ p { margin: 0; }
     inset 0 -6px 10px -4px rgba(1, 44, 211, .18),
     inset 12px 16px 28px -14px rgba(255, 255, 255, .7);
 }
-/* тонкая светлая кромка сверху-слева и слабый отсвет снизу-справа, как у толстого стекла */
-.glass-shine::before, .glass-shine::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
-.glass-shine::before {
-  background: conic-gradient(from 200deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, .95) 70deg, rgba(255, 255, 255, 0) 150deg,
-    rgba(255, 255, 255, 0) 250deg, rgba(255, 255, 255, .5) 300deg, rgba(255, 255, 255, 0) 340deg);
-  -webkit-mask: radial-gradient(circle closest-side, transparent 93%, #000 96%, #000 99%, transparent 100%);
-  mask: radial-gradient(circle closest-side, transparent 93%, #000 96%, #000 99%, transparent 100%);
-}
-.glass-shine::after { inset: 12% 52% 70% 18%; background: radial-gradient(closest-side, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); filter: blur(1px); transform: rotate(-28deg); }
 .glass-inner { will-change: transform; }
 .glass-defs { position: absolute; width: 0; height: 0; }
 @media (max-width: 760px) {

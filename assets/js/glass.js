@@ -10,15 +10,10 @@
   var stage = document.querySelector(".glass-stage");
   if (!stage) return;
   var lens = stage.querySelector(".glass-lens");
-  // слои с картинкой внутри линзы: основной и (для Safari) кольца по краю
+  // слой с картинкой внутри линзы
   var layers = [].slice.call(stage.querySelectorAll("[data-m]")).map(function (el) {
     return { el: el.querySelector(".glass-inner"), m: parseFloat(el.dataset.m) };
   });
-  var ua = navigator.userAgent;
-  var webkit = (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) ||
-    /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (webkit) stage.classList.add("is-rings");
-  else layers = layers.slice(0, 1);
   var filter = document.getElementById("glass-refract");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -31,7 +26,7 @@
     [filter].concat([].slice.call(filter.querySelectorAll("feImage"))).forEach(function (el) {
       el.setAttribute("width", L); el.setAttribute("height", L);
     });
-    filter.querySelector("feDisplacementMap").setAttribute("scale", Math.round(L * .3));
+    filter.querySelector("feDisplacementMap").setAttribute("scale", Math.round(L * .24));
   }
 
   var pos = null, vel = [0, 0], ptr = null, rect = null, t0 = performance.now();
