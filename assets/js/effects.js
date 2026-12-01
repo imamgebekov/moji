@@ -438,7 +438,8 @@
   /* ---------- 7. бенто: упаковка заказа (сама коробка в bento.js) ---------- */
   (function () {
     var st = document.getElementById("fx-bento"); if (!st || !window.MojiBento) return;
-    var box = window.MojiBento.mount(st.querySelector(".bento-art")), btn = document.getElementById("bento-go"), busy = false;
+    var box = window.MojiBento.mount(st.querySelector(".bento-art")); window.MOJI_BENTO_DEMO = box;
+    var btn = document.getElementById("bento-go"), busy = false;
     btn.addEventListener("click", function () {
       if (busy) return;
       if (st.classList.contains("is-done")) {

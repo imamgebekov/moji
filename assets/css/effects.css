@@ -70,7 +70,7 @@
 #fx-bento.is-done .bento-done { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   #fx-bento { flex-direction: column; justify-content: center; gap: 10px; padding: 20px 6% 24px; aspect-ratio: auto !important; }
-  .bento-art { width: 100%; height: 300px; align-self: auto; }
+  .bento-art { width: 100%; height: 330px; align-self: auto; }
   .bento-ui { width: auto; align-items: center; text-align: center; gap: 8px; }
   .bento-done { font-size: 14px; }
   .bento-ui .btn { padding: 12px 22px; font-size: 14px; white-space: nowrap; }
