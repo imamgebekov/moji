@@ -20,18 +20,16 @@
   /* ---------- Карточка десерта ---------- */
   function card(item) {
     var visual = item.photo
-      ? '<img src="' + esc(item.photo) + '" alt="' + esc(item.name) + '" loading="lazy">'
+      ? '<img src="' + esc(item.photo) + '" alt="" loading="lazy">'
       : '<span class="no-photo"><img src="assets/img/logo-mark.svg" alt=""></span>';
     var order = waLink("Здравствуйте! Хочу заказать: " + item.name);
     return (
-      '<article class="dish">' +
-      '<div class="dish-photo">' + visual + "</div>" +
-      '<div class="dish-body">' +
-      '<h3 class="dish-name">' + esc(item.name) + "</h3>" +
-      '<p class="dish-desc">' + esc(item.desc) + "</p>" +
-      '<div class="dish-foot"><span class="price">' + rub(item.price) + " <small>за " + esc(item.unit) + "</small></span>" +
-      '<a class="link" href="' + order + '" target="_blank" rel="noopener">Заказать</a></div>' +
-      "</div></article>"
+      '<a class="dish" href="' + order + '" target="_blank" rel="noopener">' +
+      '<span class="dish-photo">' + visual + '<span class="dish-cta">Заказать в WhatsApp</span></span>' +
+      '<span class="dish-line"><span class="dish-name">' + esc(item.name) + '</span><span class="dots" aria-hidden="true"></span>' +
+      '<span class="price">' + rub(item.price) + "</span></span>" +
+      '<span class="dish-desc">' + esc(item.desc) + ". Цена за " + esc(item.unit) + ".</span>" +
+      "</a>"
     );
   }
 
@@ -86,20 +84,4 @@
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
 
-  /* ---------- Мягкое появление блоков при прокрутке ---------- */
-  var reveal = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -10% 0px" });
-    reveal.forEach(function (el) {
-      el.classList.add("pending");
-      io.observe(el);
-    });
-  }
 })();
