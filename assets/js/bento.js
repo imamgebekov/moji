@@ -95,14 +95,39 @@
       x.putImageData(d, 0, 0);
     }), false);
     grain.wrapS = grain.wrapT = T.RepeatWrapping; grain.repeat.set(3, 3);
-    var paper = new T.MeshStandardMaterial({ color: lin("#f3eee5"), roughness: .82, bumpMap: grain, bumpScale: .0015, envMapIntensity: .5 });
-    var paperIn = new T.MeshStandardMaterial({ color: lin("#ece5d9"), roughness: .9, bumpMap: grain, bumpScale: .0015, envMapIntensity: .4 });
-    var satin = new T.MeshPhysicalMaterial({ color: lin("#001896"), roughness: .34, metalness: 0, clearcoat: .35, clearcoatRoughness: .28,
-      envMapIntensity: .75, side: T.DoubleSide });
+    // картон: мелкие волокна и лёгкая неравномерность цвета
+    var fibers = tex(canvas(512, 512, function (x, w) {
+      x.fillStyle = "#fbfaf7"; x.fillRect(0, 0, w, w);
+      for (var i = 0; i < 2600; i++) {
+        var px = Math.random() * w, py = Math.random() * w, an = Math.random() * 6.28, ln = 3 + Math.random() * 10, c = Math.random() < .5 ? 228 : 255;
+        x.strokeStyle = "rgba(" + c + "," + (c - 4) + "," + (c - 12) + "," + (.18 + Math.random() * .25) + ")"; x.lineWidth = .6 + Math.random() * .8;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * ln, py + Math.sin(an) * ln); x.stroke();
+      }
+    }));
+    fibers.wrapS = fibers.wrapT = T.RepeatWrapping; fibers.repeat.set(2, 2);
+    var paper = new T.MeshStandardMaterial({ color: lin("#f3eee5"), map: fibers, roughness: .84, bumpMap: grain, bumpScale: .0025, envMapIntensity: .5 });
+    var paperIn = new T.MeshStandardMaterial({ color: lin("#ece5d9"), map: fibers, roughness: .9, bumpMap: grain, bumpScale: .0025, envMapIntensity: .4 });
+    // атлас: тонкое продольное плетение и плотная кромка по краям ленты
+    var weave = tex(canvas(256, 8, function (x, w, h) {
+      for (var u = 0; u < w; u++) {
+        var e = Math.min(u, w - 1 - u) / w, v = 236 + Math.sin(u * 1.9) * 10 + (Math.random() - .5) * 10;
+        if (e < .05) v = 175 + e * 600; else if (e < .07) v = 255;
+        x.fillStyle = "rgb(" + (v | 0) + "," + (v | 0) + "," + (v | 0) + ")"; x.fillRect(u, 0, 1, h);
+      }
+    }));
+    var satin = new T.MeshPhysicalMaterial({ color: lin("#0a22a6"), map: weave, roughness: .3, metalness: 0, clearcoat: .4, clearcoatRoughness: .25,
+      envMapIntensity: .85, side: T.DoubleSide });
     var glossBlue = new T.MeshPhysicalMaterial({ color: lin("#0628c4"), roughness: .2, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 });
     var creamM = new T.MeshPhysicalMaterial({ color: lin("#fbf6ee"), roughness: .45, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .8 });
-    var rasp = new T.MeshPhysicalMaterial({ color: lin("#b0223b"), roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
-    var blueb = new T.MeshPhysicalMaterial({ color: lin("#232a5e"), roughness: .45, clearcoat: .6, clearcoatRoughness: .35 });
+    var rasp = new T.MeshPhysicalMaterial({ color: lin("#b3203c"), roughness: .28, clearcoat: 1, clearcoatRoughness: .12 });
+    var blueb = new T.MeshPhysicalMaterial({ color: lin("#3a4475"), roughness: .75, clearcoat: .15, clearcoatRoughness: .6 });   // голубика с восковым налётом
+    var mint = new T.MeshPhysicalMaterial({ color: lin("#4d8a44"), roughness: .4, clearcoat: .6, clearcoatRoughness: .2, side: T.DoubleSide });
+    // крем на боках торта, разглаженный шпателем: горизонтальные мазки
+    var smear = tex(canvas(512, 128, function (x, w, h) {
+      x.fillStyle = "#808080"; x.fillRect(0, 0, w, h);
+      for (var i = 0; i < 160; i++) { var y = Math.random() * h, c = 110 + Math.random() * 40; x.fillStyle = "rgba(" + c + "," + c + "," + c + ",.35)"; x.fillRect(Math.random() * w - 60, y, 60 + Math.random() * 240, .7 + Math.random() * 1.5); }
+    }), false);
+    creamM.bumpMap = smear; creamM.bumpScale = .004;
 
     function mesh(g, m, parent) { var o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; (parent || scene).add(o); return o; }
     function rr(w, d, r) {
@@ -129,6 +154,21 @@
     label.position.set(-.38, .17, W / 2 + .002); base.add(label);
 
     /* ---------- торт ---------- */
+    // кружевная салфетка на дне коробки
+    var doily = new T.Mesh(new T.CircleGeometry(.69, 96), new T.MeshStandardMaterial({ transparent: true, alphaTest: .4, roughness: .7, side: T.DoubleSide,
+      map: tex(canvas(512, 512, function (x, w) {
+        var c = w / 2; x.translate(c, c); x.fillStyle = "#ffffff";
+        x.beginPath();
+        for (var i = 0; i <= 720; i++) { var a = i / 720 * 6.2832, rr2 = c * (.93 + .06 * Math.abs(Math.sin(a * 24))); x.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+        x.fill();
+        x.globalCompositeOperation = "destination-out";
+        for (var ring2 = 0; ring2 < 3; ring2++) {
+          var rad2 = c * (.62 + ring2 * .1), cnt = 36 + ring2 * 12;
+          for (i = 0; i < cnt; i++) { var b2 = i / cnt * 6.2832; x.beginPath(); x.ellipse(Math.cos(b2) * rad2, Math.sin(b2) * rad2, 4 + ring2 * 1.5, 7 + ring2 * 2, b2, 0, 6.2832); x.fill(); }
+        }
+      })) }));
+    doily.rotation.x = -Math.PI / 2; doily.position.y = t + .002; doily.receiveShadow = true; base.add(doily);
+
     var cake = new T.Group(); pack.add(cake);
     mesh(new T.CylinderGeometry(.6, .6, .016, 96), new T.MeshPhysicalMaterial({ color: lin("#ffffff"), roughness: .35, clearcoat: .5 }), cake).position.y = .008;
     var CR = .53, CH = .33;
@@ -140,13 +180,36 @@
       var a = i / 36 * Math.PI * 2, b = mesh(bead, glossBlue, cake);
       b.scale.set(.04, .034, .04); b.position.set(Math.cos(a) * (CR - .045), .016 + CH + .01, Math.sin(a) * (CR - .045));
     }
-    for (i = 0; i < 32; i++) {
-      a = (i + .5) / 32 * Math.PI * 2; b = mesh(bead, creamM, cake);
-      b.scale.set(.048, .038, .048); b.position.set(Math.cos(a) * CR, .045, Math.sin(a) * CR);
+    // нижний бордюр ракушками: вытянутые капли крема, каждая чуть наезжает на соседнюю
+    var M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), E = new T.Euler();
+    var shells = new T.InstancedMesh(bead, creamM, 44); shells.castShadow = shells.receiveShadow = true; cake.add(shells);
+    for (i = 0; i < 44; i++) {
+      a = i / 44 * Math.PI * 2;
+      Q.setFromEuler(E.set(0, -a, .35)); S.set(.034, .032, .062); V.set(Math.cos(a) * (CR + .004), .04, Math.sin(a) * (CR + .004));
+      shells.setMatrixAt(i, M4.compose(V, Q, S));
     }
-    [[-.27, -.19, 1], [.29, -.1, 0], [.1, .29, 1], [-.21, .25, 0], [.3, .21, 1], [-.05, -.3, 0]].forEach(function (p) {
-      var r = p[2] ? .052 : .042, m = mesh(bead, p[2] ? rasp : blueb, cake);
-      m.scale.set(r, r * .92, r); m.position.set(p[0], .016 + CH + r * .62, p[1]);
+    // малина из костянок (одна инстанс-сетка на все ягоды), голубика с венчиком, листики мяты
+    var ber = [[-.27, -.19, 1], [.29, -.1, 0], [.1, .29, 1], [-.21, .25, 0], [.3, .21, 1], [-.05, -.3, 0], [.02, .33, 0]];
+    var drup = new T.InstancedMesh(bead, rasp, 3 * 34), di = 0, crowns = new T.TorusGeometry(.012, .004, 6, 10);
+    drup.castShadow = true; cake.add(drup);
+    var topY = .016 + CH;
+    ber.forEach(function (p) {
+      if (p[2]) {
+        for (var k = 0; k < 34; k++) {             // точки на «напёрстке»: спираль Фибоначчи по полусфере
+          var yy = 1 - k / 33 * 1.15, rad = Math.sqrt(Math.max(0, 1 - yy * yy)), th = k * 2.39996;
+          V.set(p[0] + Math.cos(th) * rad * .046, topY + .046 + yy * .05, p[1] + Math.sin(th) * rad * .046);
+          S.setScalar(.0135); drup.setMatrixAt(di++, M4.compose(V, Q.set(0, 0, 0, 1), S));
+        }
+      } else {
+        var m = mesh(bead, blueb, cake); m.scale.set(.042, .038, .042); m.position.set(p[0], topY + .035, p[1]);
+        var cr2 = mesh(crowns, new T.MeshStandardMaterial({ color: lin("#1b1f3a"), roughness: .8 }), cake);
+        cr2.rotation.x = -Math.PI / 2; cr2.position.set(p[0], topY + .072, p[1]);
+      }
+    });
+    drup.count = di;
+    [[-.33, -.12, .6], [.2, .34, -1.1], [.37, .14, 2.2]].forEach(function (p) {
+      var leaf = mesh(bead, mint, cake); leaf.scale.set(.05, .006, .022);
+      leaf.position.set(p[0], topY + .028, p[1]); leaf.rotation.set(.25, p[2], .15);
     });
 
     /* ---------- крышка на петле вдоль задней стенки ---------- */
@@ -169,7 +232,7 @@
     var OPEN = -1.95;
 
     /* ---------- лента: плоская полоса, которая «ложится» по траектории ---------- */
-    function strip(pts, wdir, w, n, mat, parent) {
+    function strip(pts, wdir, w, n, mat, parent, cut) {
       var curve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); }), false, "centripetal");
       var P = curve.getSpacedPoints(n), pos = new Float32Array((n + 1) * 6), uv = new Float32Array((n + 1) * 4), idx = [];
       for (var k = 0; k <= n; k++) {
@@ -180,6 +243,10 @@
           uv[(k * 2 + s2) * 2] = s2; uv[(k * 2 + s2) * 2 + 1] = k / n;
         }
         if (k < n) idx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
+      }
+      if (cut) {                               // косой срез конца ленты, как ножницами
+        var jn = (n * 2) * 3, jb = ((n - 6) * 2) * 3;
+        for (var c3 = 0; c3 < 3; c3++) pos[jn + c3] = pos[jb + c3];
       }
       var g = new T.BufferGeometry();
       g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uv, 2));
@@ -224,7 +291,9 @@
       }
     }
     var wrapG = new T.BufferGeometry();
-    wrapG.setAttribute("position", new T.BufferAttribute(wrapPos, 3)); wrapG.setIndex(wrapIdx); wrapG.computeVertexNormals();
+    var wrapUv = new Float32Array(WN * 2 * 2 * 2);
+    for (k = 0; k < WN * 2; k++) { wrapUv[k * 4] = 0; wrapUv[k * 4 + 1] = k / WN; wrapUv[k * 4 + 2] = 1; wrapUv[k * 4 + 3] = k / WN; }
+    wrapG.setAttribute("position", new T.BufferAttribute(wrapPos, 3)); wrapG.setAttribute("uv", new T.BufferAttribute(wrapUv, 2)); wrapG.setIndex(wrapIdx); wrapG.computeVertexNormals();
     var wrap = new T.Mesh(wrapG, satin); wrap.castShadow = wrap.receiveShadow = true; pack.add(wrap);
     // свободный конец: несколько сегментов от точки касания к катушке
     var TN = 16, tailPos = new Float32Array((TN + 1) * 6), tailIdx = [];
@@ -266,10 +335,15 @@
     [-1, 1].forEach(function (s) {
       loops.push(strip([[0, .01, 0], [s * .1, .1, -.02], [s * .26, .16, -.03], [s * .37, .1, -.01], [s * .33, .03, .02], [s * .17, .02, .02], [s * .02, .025, .005]],
         function (u) { return new T.Vector3(s * .12 * Math.sin(u * 6.28), -.28, 1).normalize(); }, .13, 70, satin, bow));
+      // внутренние петли поменьше: бант пышнее, со складками
+      loops.push(strip([[0, .012, 0], [s * .08, .085, .01], [s * .2, .13, .02], [s * .27, .085, .03], [s * .23, .03, .04], [s * .12, .022, .03], [s * .02, .026, .01]],
+        function (u) { return new T.Vector3(-s * .2 * Math.sin(u * 6.28), -.45, 1).normalize(); }, .12, 60, satin, bow));
       tails.push(strip([[s * .02, .01, .01], [s * .09, .0, .1], [s * .16, -.004, .22], [s * .2, -.006, .33], [s * .25, -.006, .42]],
-        new T.Vector3(1, 0, -s * .55).normalize(), .12, 40, satin, bow));
+        function (u) { return new T.Vector3(1, Math.sin(u * 5) * .12, -s * .55).normalize(); }, .12, 40, satin, bow, true));
     });
-    var knot = mesh(new T.SphereGeometry(1, 24, 16), satin, bow); knot.scale.set(.075, .052, .085); knot.position.y = .035;
+    // узелок — короткий отрезок ленты, туго обёрнутый вокруг середины банта
+    var knot = mesh(new T.CylinderGeometry(1, 1, 1, 32, 1, false), satin, bow);
+    knot.rotation.set(0, 0, Math.PI / 2); knot.position.y = .04;
 
     /* ---------- наклейка с облачком ---------- */
     var stickerMat = new T.MeshPhysicalMaterial({ transparent: true, roughness: .35, clearcoat: .6, clearcoatRoughness: .2, envMapIntensity: .9 });
@@ -329,10 +403,10 @@
       var bt = seg(tt, 6.0, 7.0);
       tails.forEach(function (f, k) { var u = sine(seg(bt, 0, .5)); f(1); f.mesh.visible = u > 0; f.mesh.scale.set(Math.max(1e-3, u), 1, Math.max(1e-3, u)); });
       loops.forEach(function (f, k) {
-        var u = sine(seg(bt, .15 + k * .1, .8 + k * .1)); f(1); f.mesh.visible = u > 0;
-        f.mesh.scale.setScalar(Math.max(1e-3, u)); f.mesh.rotation.z = (k ? -1 : 1) * .7 * (1 - u);
+        var side = k < 2 ? 0 : 1, inner = k % 2, u = sine(seg(bt, .15 + side * .1 + inner * .12, .8 + side * .1 + inner * .1)); f(1); f.mesh.visible = u > 0;
+        f.mesh.scale.setScalar(Math.max(1e-3, u)); f.mesh.rotation.z = (side ? -1 : 1) * .7 * (1 - u);
       });
-      var kn = sine(seg(bt, .45, .9)); knot.visible = kn > 0; knot.scale.set(.075 * kn + 1e-4, .052 * kn + 1e-4, .085 * kn + 1e-4);
+      var kn = sine(seg(bt, .45, .9)); knot.visible = kn > 0; knot.scale.set(.045 * kn + 1e-4, .1 * kn + 1e-4, .06 * kn + 1e-4);
       // 6.2–7.0 с: наклейка опускается и ложится
       var st = seg(tt, 6.9, 7.7), se = outQuint(st);
       sticker.visible = st > 0; stickerMat.opacity = sine(clamp(st * 2));
