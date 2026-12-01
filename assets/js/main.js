@@ -23,12 +23,14 @@
       ? '<img src="' + esc(item.photo) + '" alt="" loading="lazy" decoding="async">'
       : '<span class="no-photo"><img src="assets/img/logo-mark.svg" alt=""></span>';
     var order = waLink("Здравствуйте! Хочу заказать: " + item.name);
+    var desc = [item.desc, item.unit ? "Цена за " + item.unit : ""].filter(Boolean).join(". ");
+    if (desc) desc += ".";
     return (
       '<a class="dish" href="' + order + '" target="_blank" rel="noopener">' +
       '<span class="dish-photo">' + visual + '<span class="dish-cta">Заказать в WhatsApp</span></span>' +
       '<span class="dish-line"><span class="dish-name">' + esc(item.name) + '</span><span class="dots" aria-hidden="true"></span>' +
       '<span class="price">' + rub(item.price) + "</span></span>" +
-      '<span class="dish-desc">' + esc(item.desc) + ". Цена за " + esc(item.unit) + ".</span>" +
+      (desc ? '<span class="dish-desc">' + esc(desc) + "</span>" : "") +
       "</a>"
     );
   }

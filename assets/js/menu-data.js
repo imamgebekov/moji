@@ -1,17 +1,19 @@
 /*
   Меню кондитерской Moji — единственное место, где хранятся позиции, цены и контакты.
+  Названия и цены от Moji (01.12.2026).
 
   Поля позиции:
     id        — уникальный латинский идентификатор
     category  — один из ключей CATEGORIES
     name      — название
-    desc      — короткое описание
     price     — цена в рублях (число)
-    unit      — за что цена: "кг", "шт", "порцию"
+    desc      — короткое описание (необязательно)
+    unit      — за что цена: "кг", "шт", "торт" (необязательно; без него пишется просто цена)
     photo     — путь к фото (необязательно). Без фото показывается аккуратная плашка с логотипом
     featured  — true, чтобы показать на главной
 
-  ВНИМАНИЕ: названия угаданы по фото из Instagram, цены — примерные. Замените на настоящие.
+  Фото у «Сникерса» и шоколадного торта подобраны по снимкам из Instagram — проверить.
+  Остальным позициям нужны фото.
 */
 
 window.MOJI_CONTACTS = {
@@ -22,19 +24,38 @@ window.MOJI_CONTACTS = {
 window.CATEGORIES = {
   cakes: "Торты",
   tarts: "Тарты",
-  pieces: "Пирожные и десерты",
+  rolls: "Рулеты и пироги",
+  cups: "Трайфлы и тирамису",
+  pieces: "Пирожные",
 };
 
 window.MENU = [
-  { id: "choco-strawberry", category: "cakes", name: "Шоколадный торт с клубникой", desc: "Шоколадный бисквит, сливочный крем, карамель, свежая клубника", price: 2800, unit: "кг", photo: "assets/img/photos/chocolate-strawberry-cake.jpg", featured: true },
-  { id: "choco-nut", category: "cakes", name: "Шоколадный торт с орехами", desc: "Шоколадный мусс, глазурь, карамелизированный орех", price: 2900, unit: "кг", photo: "assets/img/photos/chocolate-nut-cake.jpg", featured: true },
-  { id: "mango", category: "cakes", name: "Манговый торт", desc: "Нежный бисквит, сливочный крем, много спелого манго", price: 2700, unit: "кг", photo: "assets/img/photos/mango-cake.jpg" },
+  { id: "milka", category: "cakes", name: "Торт «Милка»", price: 1700 },
+  { id: "snickers", category: "cakes", name: "Торт «Сникерс»", price: 1900, photo: "assets/img/photos/chocolate-nut-cake.jpg", featured: true },
+  { id: "bliny", category: "cakes", name: "Торт блинный", price: 2200 },
+  { id: "carrot", category: "cakes", name: "Торт морковный", price: 2000 },
+  { id: "chocolate", category: "cakes", name: "Торт шоколадный", price: 1700, photo: "assets/img/photos/chocolate-strawberry-cake.jpg", featured: true },
+  { id: "banana-choco", category: "cakes", name: "Торт банан-шоколад", price: 1700 },
+  { id: "custard", category: "cakes", name: "Торт заварной", price: 2400, featured: true },
+  { id: "milk-girl", category: "cakes", name: "Торт «Молочная девочка»", price: 1600 },
+  { id: "provence", category: "cakes", name: "Торт «Прованс»", price: 2000 },
+  { id: "frambini", category: "cakes", name: "Торт «Фрамбини»", price: 2200 },
+  { id: "kapriz", category: "cakes", name: "Каприз", price: 1200 },
+  { id: "pincher", category: "cakes", name: "Пинчер", price: 1200 },
 
-  { id: "strawberry-tart", category: "tarts", name: "Тарт с клубникой", desc: "Песочная основа, ванильный крем, свежая клубника", price: 2200, unit: "шт", photo: "assets/img/photos/tarts.jpg", featured: true },
-  { id: "blueberry-tart", category: "tarts", name: "Тарт с голубикой", desc: "Песочная основа, крем, голубика", price: 2300, unit: "шт", photo: "assets/img/photos/blueberry-tart.jpg" },
+  { id: "raspberry-tart", category: "tarts", name: "Тарт малина", price: 1700, featured: true },
+  { id: "banoffee-tart", category: "tarts", name: "Тарт баноффи", price: 1800 },
+  { id: "pomegranate-tart", category: "tarts", name: "Тарт гранат", price: 1700 },
 
-  { id: "pastries", category: "pieces", name: "Муссовые пирожные", desc: "Ассорти из фруктовых, ягодных и шоколадных пирожных", price: 350, unit: "шт", photo: "assets/img/photos/pastries.jpg", featured: true },
-  { id: "chocolate-cup", category: "pieces", name: "Шоколадный десерт", desc: "Шоколадный крем, бисквит, фисташка", price: 390, unit: "шт", photo: "assets/img/photos/chocolate-cup.jpg" },
-  { id: "dessert-to-go", category: "pieces", name: "Пирожное с собой", desc: "Кусочек торта в коробочке, чтобы взять в дорогу", price: 380, unit: "шт", photo: "assets/img/photos/dessert-to-go.jpg" },
-  { id: "nut-brittle", category: "pieces", name: "Ореховый грильяж", desc: "Карамель и обжаренные орехи", price: 450, unit: "порцию", photo: "assets/img/photos/nut-brittle.jpg" },
+  { id: "milk-pie", category: "rolls", name: "Молочный пирог", price: 1600 },
+  { id: "meringue-roll", category: "rolls", name: "Меренговый рулет", price: 800 },
+
+  { id: "trifle-classic", category: "cups", name: "Трайфл классический", price: 350 },
+  { id: "trifle-snickers", category: "cups", name: "Трайфл сникерс", price: 350 },
+  { id: "trifle-frambini", category: "cups", name: "Трайфл фрамбини", price: 350 },
+  { id: "tiramisu", category: "cups", name: "Тирамису", price: 400 },
+
+  { id: "eclairs", category: "pieces", name: "Эклеры", price: 230 },
+  { id: "macarons", category: "pieces", name: "Макарунсы", price: 200 },
+  { id: "mochi", category: "pieces", name: "Моти-кейк", price: 350 },
 ];
