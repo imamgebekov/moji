@@ -81,6 +81,29 @@
     a.textContent = C.phoneDisplay;
   });
 
+
+  /* ---------- Заявка для заведения → WhatsApp ---------- */
+  var form = document.getElementById("b2b-form");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = form.elements;
+      var err = document.getElementById("form-error");
+      var missing = ["venue", "name", "phone"].filter(function (n) { return !f[n].value.trim(); });
+      err.hidden = !missing.length;
+      if (missing.length) {
+        f[missing[0]].focus();
+        return;
+      }
+      var msg = "Здравствуйте! Заявка от заведения.\n" +
+        "Заведение: " + f.venue.value.trim() + " (" + f.type.value + ")\n" +
+        "Контакт: " + f.name.value.trim() + ", " + f.phone.value.trim() +
+        (f.volume.value.trim() ? "\nОбъём в неделю: " + f.volume.value.trim() : "") +
+        (f.note.value.trim() ? "\nКомментарий: " + f.note.value.trim() : "");
+      window.open(waLink(msg), "_blank", "noopener");
+    });
+  }
+
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
 
