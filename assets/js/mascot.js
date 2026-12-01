@@ -3,9 +3,13 @@
   Картинки лежат в mascot-art.js (обведены в SVG из присланных наклеек).
 
   Они живут у нижнего края экрана: печенька гуляет, облачко летает следом.
-  Время от времени разыгрывают сценки: облачко поливает печеньку посыпкой,
-  они встречаются и дарят друг другу сердечко, облачко прячет печеньку,
-  облачко засыпает, а печенька его будит. Глазами следят за курсором.
+  Время от времени разыгрывают сценки: дарят друг другу сердечко, облачко
+  засыпает, а печенька его будит, и прятки. Глазами следят за курсором.
+
+  Прятки — игра: облачко садится на печеньку и прячет её. Чтобы найти печеньку,
+  нужно нажать на облачко, а оно медленно уворачивается от мышки и со временем
+  устаёт. На телефоне облачко пару раз отскакивает от пальца, потом сдаётся.
+  Если никто не играет, через несколько секунд печенька выглядывает сама.
   Не останавливаются над кнопками и ссылками. Крестик скрывает обоих
   (запоминается в браузере). Если в системе включено «уменьшение движения»,
   просто стоят в углу.
@@ -30,7 +34,8 @@
   var stage = document.createElement("div");
   stage.className = "pals" + (reduce ? " is-still" : "");
   stage.innerHTML =
-    '<div class="pal pal-cloud"><span class="pal-float">' + ART.cloud + '</span></div>' +
+    '<div class="pal pal-cloud"><span class="pal-float">' + ART.cloud + '</span>' +
+    '<span class="pal-bubble pal-cloud-bubble">Где печенька?</span></div>' +
     '<div class="pal pal-cookie"><span class="pal-flip">' + ART.cookie + '</span>' +
     '<button class="pals-hide" type="button" aria-label="Скрыть печеньку и облачко">×</button>' +
     '<span class="pal-bubble" aria-live="polite"></span></div>';
@@ -115,8 +120,14 @@
     var cx = ck.x + cw() * (ck.dir > 0 ? .25 : .75), cy = size.ch * .8;
     for (var i = 0; i < 5; i++) particle("crumb", cx + rnd(-10, 10), cy, { "--dx": rnd(-40, 40) + "px", "--dy": rnd(20, 50) + "px", "--r": rnd(-180, 180) + "deg" });
   }
+  // подсказка не уезжает за край экрана
+  function keepIn(el, center) {
+    var off = Math.max(90, Math.min(size.vw - 90, center)) - center;
+    el.style.translate = "calc(-50% + " + off.toFixed(0) + "px) 0";
+  }
   function say(text, ms) {
     bubble.textContent = text;
+    keepIn(bubble, ck.x + cw() / 2);
     stage.classList.add("is-talk");
     clearTimeout(bubble._t);
     bubble._t = setTimeout(function () { stage.classList.remove("is-talk"); }, ms || 2400);
@@ -163,7 +174,8 @@
         if (arrive) { var a = arrive; arrive = null; a(); }
       }
     }
-    if (cl.follow) {
+    if (game) dodge(dt);
+    else if (cl.follow) {
       cl.tx = Math.max(8, Math.min(maxX(clw()), ck.x + cw() / 2 - clw() / 2 - ck.dir * 70));
       cl.ty = 122;
     }
@@ -171,9 +183,75 @@
     cl.x += (cl.tx - cl.x) * k;
     cl.y += (cl.ty - cl.y) * k;
     render();
-    var moving = ck.target !== null || Math.abs(cl.tx - cl.x) > .3 || Math.abs(cl.ty - cl.y) > .3;
+    var moving = !!game || ck.target !== null || Math.abs(cl.tx - cl.x) > .3 || Math.abs(cl.ty - cl.y) > .3;
     if (looking && (moving || lookDirty)) { lookAt(looking[0], looking[1]); lookDirty = false; }
     if (moving && !document.hidden) requestAnimationFrame(frame); else ticking = false;
+  }
+
+  /* ---------- прятки: поймать облачко ---------- */
+  var game = null;
+  function hideGame() {
+    return new Promise(function (done) {
+      game = { energy: 1, taps: 2, done: done, vx: 0 };
+      game.bubble = cloud.querySelector(".pal-cloud-bubble");
+      keepIn(game.bubble, cl.x + clw() / 2);
+      cloud.classList.add("is-game");
+      game.idle = setTimeout(function () { endGame(false); }, 9000);
+      kick();
+    });
+  }
+  function endGame(found) {
+    if (!game) return;
+    var g = game; game = null;
+    clearTimeout(g.idle);
+    cloud.classList.remove("is-game");
+    ck.x = Math.max(12, Math.min(maxX(cw()), cl.x + clw() / 2 - cw() / 2));
+    cloudTo(cl.x + (cl.x > size.vw / 2 ? -100 : 100), found ? 70 : 40, found ? 3 : 2);
+    retrigger(cloud, "is-startle");
+    if (found) {
+      cloud.classList.add("is-happy");
+      heart(cl.x + clw() / 2 - 7, cl.y + size.clh);
+      setTimeout(function () { cloud.classList.remove("is-happy"); }, 1500);
+    }
+    setTimeout(function () { say(found ? "Нашли!" : "Ку-ку!", 1600); g.done(); }, 250);
+  }
+  // облачко отползает от курсора; чем дольше его гоняют, тем медленнее
+  function dodge(dt) {
+    if (!looking) return;
+    var cx = cl.x + clw() / 2, cy = size.vh - cl.y - size.clh / 2;
+    var dx = cx - looking[0], dy = cy - looking[1], d = Math.hypot(dx, dy);
+    var want = 0;
+    if (d < 260) { // кто-то играет — не заканчиваем прятки сами
+      clearTimeout(game.idle);
+      game.idle = setTimeout(function () { endGame(false); }, 6000);
+    }
+    if (d < 130) {
+      var away = dx === 0 ? 1 : Math.sign(dx);
+      var lim = maxX(clw());
+      if ((cl.x <= 10 && away < 0) || (cl.x >= lim - 2 && away > 0)) away = 0; // упёрлось в край
+      want = away * (40 + 190 * game.energy);
+      game.energy = Math.max(0, game.energy - dt * .22);
+    }
+    game.vx += (want - game.vx) * Math.min(1, dt * 6);
+    cl.x = Math.max(8, Math.min(maxX(clw()), cl.x + game.vx * dt));
+    cl.tx = cl.x;
+    ck.x = cl.x + clw() / 2 - cw() / 2; // печенька прячется вместе с облачком
+    if (game.vx) keepIn(game.bubble, cl.x + clw() / 2);
+  }
+  function catchCloud(e) {
+    if (!game) return;
+    if (e.pointerType !== "mouse" && game.taps > 0) {
+      // на телефоне — пару раз отскакиваем от пальца
+      game.taps--;
+      var dir = cl.x + clw() / 2 > size.vw / 2 ? -1 : 1;
+      cl.x = Math.max(8, Math.min(maxX(clw()), cl.x + dir * rnd(60, 90)));
+      cl.tx = cl.x;
+      retrigger(cloud, "is-startle");
+      clearTimeout(game.idle);
+      game.idle = setTimeout(function () { endGame(false); }, 9000);
+      return;
+    }
+    endGame(true);
   }
 
   /* ---------- не стоять над кнопками ---------- */
@@ -207,21 +285,6 @@
       follow();
       await walkTo(rnd(12, maxX(cw())));
     },
-    sprinkles: async function () {
-      var x = ck.x + cw() / 2 - clw() / 2;
-      await cloudTo(x, 138, 2.2);
-      cloud.classList.add("is-rain");
-      for (var i = 0; i < 16; i++) {
-        particle("drop", cl.x + rnd(clw() * .2, clw() * .8), 130 - rnd(0, 10), { "--rot": rnd(-40, 40) + "deg" });
-        if (i === 6) { hop(); }
-        await wait(110);
-      }
-      cloud.classList.remove("is-rain");
-      await wait(400);
-      hop(); crumbs();
-      await wait(600);
-      follow();
-    },
     hearts: async function () {
       var side = ck.x > window.innerWidth / 2 ? -1 : 1;
       var x = ck.x + (side > 0 ? cw() + 6 : -clw() - 6);
@@ -240,8 +303,7 @@
     hide: async function () {
       await cloudTo(ck.x + cw() / 2 - clw() / 2, 6, 2.4);
       stage.classList.add("is-hiding");
-      await wait(1800);
-      await cloudTo(cl.x + (ck.x > window.innerWidth / 2 ? -110 : 110), 40, 2);
+      await hideGame();
       stage.classList.remove("is-hiding");
       hop(); crumbs();
       await wait(900);
@@ -262,7 +324,7 @@
       follow();
     },
   };
-  var order = ["stroll", "stroll", "sprinkles", "stroll", "hearts", "stroll", "hide", "stroll", "nap"];
+  var order = ["stroll", "stroll", "hearts", "stroll", "hide", "stroll", "nap"];
 
   var busy = false;
   async function play(name) {
@@ -273,16 +335,16 @@
   async function run() {
     while (true) {
       await wait(rnd(5000, 9000));
-      if (busy || document.hidden || stage.matches(":hover")) continue;
+      if (busy || game || document.hidden || stage.matches(":hover")) continue;
       await play(Math.random() < .5 ? order[Math.floor(Math.random() * order.length)] : "stroll");
     }
   }
   // показ всех сценок подряд: ссылка с ?scenes, или двойное нажатие на печеньку
-  var showList = ["sprinkles", "hearts", "hide", "nap"], showI = 0;
+  var showList = ["hide", "hearts", "nap"], showI = 0;
   function nextScene() {
     if (busy) return;
     var name = showList[showI++ % showList.length];
-    say(["Посыпка!", "Сердечко", "Прятки", "Тихий час"][showList.indexOf(name)], 1400);
+    if (name !== "hide") say(["Прятки", "Сердечко", "Тихий час"][showList.indexOf(name)], 1400);
     play(name);
   }
   async function demo() {
@@ -302,6 +364,7 @@
   cookie.querySelector("svg").addEventListener("dblclick", function (e) {
     e.preventDefault(); clearTimeout(clickT); nextScene();
   });
+  cloud.querySelector("svg").addEventListener("pointerdown", catchCloud);
   stage.querySelector(".pals-hide").addEventListener("click", function () {
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
     stage.classList.add("is-gone");

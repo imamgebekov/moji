@@ -306,6 +306,10 @@ p { margin: 0; }
 .pal-cookie { width: 70px; z-index: 1; }
 .pal-cloud { width: 82px; bottom: 0; z-index: 2; }
 .pal-cloud svg { pointer-events: none; }
+.pal-cloud.is-game svg { pointer-events: auto; cursor: pointer; }
+.pal-cloud.is-game .pal-float { animation: pal-shake .5s ease-in-out infinite alternate; }
+.pal-cloud .pal-cloud-bubble { bottom: calc(100% + 4px); }
+.pal-cloud.is-game .pal-cloud-bubble { opacity: 1; transform: none; transition-delay: .6s; }
 .pal-flip { display: block; transform: scaleX(var(--dir, 1)); transition: transform .25s; }
 .pal-float { display: block; animation: pal-float 4s ease-in-out infinite; }
 
@@ -323,14 +327,10 @@ p { margin: 0; }
 .ck-legL { transform-origin: 90% 4%; } .ck-legR { transform-origin: 3% 3%; } .ck-head { transform-origin: 50% 100%; }
 .pal-cookie.is-hop .pal-flip { animation: pal-hop .55s cubic-bezier(.3, .6, .4, 1); }
 .pal-cloud.is-startle .pal-float { animation: pal-startle .6s ease-out, pal-float 4s ease-in-out .6s infinite; }
-.pal-cloud.is-rain .pal-float { animation: pal-shake .22s ease-in-out infinite alternate; }
 .pals.is-hiding .pal-cookie { opacity: 0; transition: opacity .3s .2s; }
 .pal-cookie { transition: opacity .25s; }
 
 .pal-fx { position: absolute; pointer-events: none; }
-.pal-drop { width: 3px; height: 9px; border-radius: 2px; background: var(--blue); rotate: var(--rot);
-  animation: pal-fall .8s cubic-bezier(.5, 0, 1, .6) forwards; }
-.pal-drop:nth-child(3n) { background: #e9a6b3; } .pal-drop:nth-child(3n+1) { background: #f2c94c; }
 .pal-crumb { width: 6px; height: 5px; border: 2px solid var(--blue); border-radius: 40%; background: var(--cream-light);
   animation: pal-crumb .9s ease-out forwards; }
 .pal-heart { width: 14px; height: 14px; animation: pal-heart 1.6s ease-out forwards; }
@@ -345,7 +345,7 @@ p { margin: 0; }
   padding: 8px 12px; border-radius: 2px; background: var(--cream-light); color: var(--ink);
   font: 500 13px/1.2 Manrope, sans-serif; box-shadow: 0 6px 20px rgba(22, 20, 15, .12);
   opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
-.pals.is-talk .pal-bubble { opacity: 1; transform: none; }
+.pals.is-talk .pal-cookie .pal-bubble { opacity: 1; transform: none; }
 .pals.is-gone { opacity: 0; transition: opacity .35s; }
 
 @keyframes pal-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -357,7 +357,6 @@ p { margin: 0; }
   50% { transform: scaleX(var(--dir, 1)) translateY(-22px) scale(.95, 1.06); } 100% { transform: scaleX(var(--dir, 1)); } }
 @keyframes pal-startle { 0% { transform: none; } 30% { transform: translateY(-14px) scale(1.08); } 60% { transform: rotate(-6deg); } 100% { transform: none; } }
 @keyframes pal-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-@keyframes pal-fall { from { transform: translateY(0); opacity: 1; } to { transform: translateY(124px); opacity: .2; } }
 @keyframes pal-crumb { to { transform: translate(var(--dx), calc(-1 * var(--dy))) rotate(var(--r)); opacity: 0; } }
 @keyframes pal-heart { 0% { transform: scale(.2); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; }
   100% { transform: translateY(-46px) scale(1); opacity: 0; } }
