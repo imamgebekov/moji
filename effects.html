@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Эффекты для первого экрана — Moji</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css?v=fx2">
+<link rel="stylesheet" href="assets/css/effects.css?v=fx2">
+</head>
+<body>
+<main class="fx-page">
+  <div class="wrap">
+    <a class="logo fx-logo" href="index.html" aria-label="Moji, на главную"><img src="assets/img/logo-mark.svg" alt="" width="92" height="30"><span>кондитерская</span></a>
+    <h1>Эффекты для первого экрана</h1>
+    <p class="fx-lead">Черновики, чтобы выбрать. Каждый эффект можно потрогать мышкой или пальцем. Понравившийся доведём до чистовика и поставим справа на первом экране.</p>
+
+    <div class="fx-grid">
+
+      <section class="fx-card">
+        <div class="fx-stage" id="fx-slice">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <defs>
+              <clipPath id="slice-clip"><circle id="slice-hole" cx="200" cy="170" r="0"/></clipPath>
+              <linearGradient id="slice-front" x1="0" x2="1"><stop offset="0" stop-color="#efe6d8"/><stop offset=".5" stop-color="#fbf7f1"/><stop offset="1" stop-color="#e6dccb"/></linearGradient>
+              <linearGradient id="slice-plate" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ded5c6"/></linearGradient>
+            </defs>
+            <ellipse cx="200" cy="262" rx="170" ry="22" fill="url(#slice-plate)"/>
+            <g class="slice-whole">
+              <rect x="70" y="96" width="260" height="160" rx="10" fill="url(#slice-front)"/>
+              <ellipse cx="200" cy="98" rx="130" ry="20" fill="#fffdf9"/>
+              <path d="M70 100c10 18 18 24 24 0 6 30 16 34 22 4 8 22 16 18 22-2 6 36 18 38 24 2 8 20 16 22 22 0 6 26 16 30 24 2 6 18 16 20 22-2 8 30 18 30 24 0 6 20 14 22 22 0 6 28 16 26 24-2 V96 H70Z" fill="#012cd3"/>
+              <ellipse cx="200" cy="96" rx="130" ry="20" fill="#0a37e0"/>
+              <ellipse cx="170" cy="90" rx="60" ry="6" fill="#fff" opacity=".25"/>
+              <g fill="#7a1f3a"><circle cx="150" cy="92" r="7"/><circle cx="196" cy="86" r="7"/><circle cx="242" cy="92" r="7"/></g>
+              <g fill="#fff" opacity=".6"><circle cx="148" cy="89" r="2"/><circle cx="194" cy="83" r="2"/><circle cx="240" cy="89" r="2"/></g>
+            </g>
+            <g clip-path="url(#slice-clip)">
+              <rect x="70" y="96" width="260" height="160" fill="#f7efe3"/>
+              <rect x="70" y="110" width="260" height="10" fill="#012cd3"/>
+              <rect x="70" y="120" width="260" height="34" fill="#4b2a1b"/>
+              <rect x="70" y="154" width="260" height="14" fill="#f8f1e6"/>
+              <rect x="70" y="168" width="260" height="7" fill="#b3283f"/>
+              <rect x="70" y="175" width="260" height="32" fill="#5a3322"/>
+              <rect x="70" y="207" width="260" height="14" fill="#f8f1e6"/>
+              <rect x="70" y="221" width="260" height="35" fill="#4b2a1b"/>
+              <g fill="#2a160d" opacity=".35">
+                <circle cx="110" cy="135" r="2"/><circle cx="160" cy="142" r="1.6"/><circle cx="230" cy="130" r="2.2"/><circle cx="290" cy="146" r="1.8"/>
+                <circle cx="120" cy="190" r="1.8"/><circle cx="210" cy="196" r="2"/><circle cx="270" cy="186" r="1.6"/><circle cx="150" cy="238" r="2"/><circle cx="250" cy="242" r="1.8"/>
+              </g>
+              <g fill="#d43d57"><circle cx="130" cy="171" r="3"/><circle cx="215" cy="171" r="3"/><circle cx="285" cy="171" r="3"/></g>
+            </g>
+            <circle id="slice-ring" cx="200" cy="170" r="0" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>
+          </svg>
+        </div>
+        <h2>1. Торт в разрезе</h2>
+        <p>Наведите на торт: под курсором видно, что внутри, слой за слоем.</p>
+      </section>
+
+      <section class="fx-card">
+        <div class="fx-stage fx-stage-cream" id="fx-glaze"><canvas></canvas></div>
+        <h2>2. Глянцевая глазурь</h2>
+        <p>С букв медленно стекает синяя глазурь, а курсор оставляет за собой глянцевый след.</p>
+      </section>
+
+      <section class="fx-card">
+        <div class="fx-stage fx-stage-blue" id="fx-cream"><canvas></canvas></div>
+        <h2>3. Логотип из сливок</h2>
+        <p>Буквы выложены взбитыми сливками. Курсор продавливает их, и они пружинят обратно.</p>
+      </section>
+
+      <section class="fx-card">
+        <div class="fx-stage fx-stage-table" id="fx-berries"><canvas></canvas></div>
+        <h2>4. Ягоды на тарелке</h2>
+        <p>Голубика и малина разбегаются от курсора и перекатываются по тарелке.</p>
+      </section>
+
+      <section class="fx-card">
+        <div class="fx-stage fx-stage-cream" id="fx-sugar"><canvas></canvas><button class="fx-mini" type="button">Сдуть</button></div>
+        <h2>5. Сахарная пудра</h2>
+        <p>Водите мышкой: пудра сыплется, как из сита, и оседает на буквах MOJI.</p>
+      </section>
+
+      <section class="fx-card">
+        <div class="fx-stage fx-stage-cream" id="fx-box">
+          <div class="box3d">
+            <div class="box-day"><img src="assets/img/photos/mochi.jpg" alt=""><span>Десерт дня<b>Моти-кейк · 350 ₽</b></span></div>
+            <div class="box">
+              <i class="bf-in"></i><i class="bf bf-back"></i><i class="bf bf-left"></i><i class="bf bf-right"></i><i class="bf bf-front"><span>moji</span></i>
+              <div class="box-lid"><i class="bl-front"></i><i class="bl-top"><span class="box-sticker"></span></i></div>
+            </div>
+          </div>
+        </div>
+        <h2>6. Коробка Moji</h2>
+        <p>Наведите или нажмите: крышка поднимается, внутри десерт дня.</p>
+      </section>
+
+      <section class="fx-card fx-card-wide">
+        <div class="fx-stage fx-stage-cream" id="fx-bento">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="bento-cake" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#f0e6d6"/></linearGradient>
+            </defs>
+            <ellipse class="bento-shadow" cx="200" cy="262" rx="120" ry="14" fill="#16140f" opacity=".12"/>
+            <g class="bento-base">
+              <rect x="95" y="60" width="210" height="190" rx="10" fill="#fbf8f3" stroke="#e2d8c8" stroke-width="2"/>
+              <circle cx="200" cy="155" r="72" fill="url(#bento-cake)" stroke="#e8dcc8" stroke-width="2"/>
+              <circle cx="200" cy="155" r="62" fill="none" stroke="#012cd3" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+              <text x="200" y="164" text-anchor="middle" class="bento-word">moji</text>
+              <g fill="#b3283f"><circle cx="160" cy="120" r="5"/><circle cx="242" cy="128" r="5"/><circle cx="228" cy="196" r="5"/></g>
+              <g fill="#1f2a6b"><circle cx="170" cy="195" r="4.5"/><circle cx="240" cy="110" r="4.5"/></g>
+            </g>
+            <g class="bento-lid">
+              <rect x="95" y="60" width="210" height="190" rx="10" fill="#fdfbf7" stroke="#e2d8c8" stroke-width="2"/>
+              <rect x="103" y="68" width="194" height="174" rx="6" fill="none" stroke="#ece3d5" stroke-width="2"/>
+            </g>
+            <g class="bento-ribbon">
+              <rect class="rib-v" x="190" y="60" width="20" height="190" fill="#012cd3"/>
+              <rect class="rib-h" x="95" y="145" width="210" height="20" fill="#012cd3"/>
+            </g>
+            <g class="bento-bow" transform="translate(200 155)">
+              <g class="bow-in">
+                <path d="M0 0C-14-22-44-26-46-6-48 12-20 12 0 0Z" fill="#0a37e0"/>
+                <path d="M0 0C14-22 44-26 46-6 48 12 20 12 0 0Z" fill="#0a37e0"/>
+                <path d="M-4 2-22 34-12 34-2 8ZM4 2 22 34 12 34 2 8Z" fill="#012cd3"/>
+                <circle r="8" fill="#012cd3"/>
+              </g>
+            </g>
+            <g class="bento-sticker" transform="translate(262 214)"><g class="st-in"><circle r="24" fill="#012cd3"/><svg x="-17" y="-13" width="34" height="26" class="bento-cloud"></svg></g></g>
+          </svg>
+          <div class="bento-ui">
+            <button class="btn btn-solid" type="button" id="bento-go">Оформить заказ</button>
+            <p class="bento-done" aria-live="polite">Заказ принят! Бенто-торт упакован</p>
+          </div>
+        </div>
+        <h2>7. Бенто: подтверждение заказа</h2>
+        <p>Для будущего заказа бенто-торта: после оформления коробка закрывается, на неё клеится наклейка Moji и завязывается лента.</p>
+      </section>
+
+    </div>
+  </div>
+</main>
+<script src="assets/js/mascot-art.js?v=fx2"></script>
+<script src="assets/js/effects.js?v=fx2"></script>
+</body>
+</html>
