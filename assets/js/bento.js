@@ -1,7 +1,8 @@
 /*
   Бенто-коробка Moji в 3D: короткий «рекламный» ролик «заказ упакован».
   MojiBento.mount(el) строит сцену (three.js грузится сам, из assets/js/vendor)
-  и возвращает { play(done), reset() }.
+  и возвращает { play(done, { photo }), reset() }. photo — фото заказанного десерта:
+  оно станет наклейкой-этикеткой на крышке; без него наклейка с облачком.
   Хореография ~6 с, всё на мягких плавностях, без отскоков:
   торт опускается в коробку, крышка закрывается на петле, атласная лента
   ложится крест-накрест, завязывается бант, садится наклейка с облачком.
@@ -10,7 +11,7 @@
 (function () {
   "use strict";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DUR = 6.2, threeWaiters = null;
+  var DUR = 7.2, threeWaiters = null;
 
   function withThree(cb) {
     if (window.THREE) return cb();
@@ -71,13 +72,13 @@
     var key = new T.DirectionalLight(lin("#fff8ef"), .7);
     key.position.set(-2.4, 6.5, 3.2); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; key.shadow.radius = 14; key.shadow.blurSamples = 16;
-    var kc = key.shadow.camera; kc.left = -3.6; kc.right = 3.6; kc.top = 3.6; kc.bottom = -3.6; kc.near = 2; kc.far = 14;
+    var kc = key.shadow.camera; kc.left = -5; kc.right = 5; kc.top = 5; kc.bottom = -5; kc.near = .5; kc.far = 30;
     scene.add(key);
     var rim = new T.DirectionalLight(lin("#e9efff"), .9); rim.position.set(3.5, 3, -4.5); scene.add(rim);
     scene.add(new T.HemisphereLight(lin("#fffaf3"), lin("#d9ccb7"), .25));
 
     // тень от ключевого света на полу + мягкая контактная тень под коробкой
-    var floor = new T.Mesh(new T.PlaneGeometry(16, 16), new T.ShadowMaterial({ opacity: .09 }));
+    var floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: .09 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     var blob = new T.Mesh(new T.PlaneGeometry(2.8, 2.8), new T.MeshBasicMaterial({
       map: tex(canvas(256, 256, function (x, w) {
@@ -119,7 +120,8 @@
 
     /* ---------- коробка со скруглёнными углами ---------- */
     var W = 1.5, H = .58, t = .026, R = .11, GAP = .006;
-    var base = new T.Group(); scene.add(base);
+    var pack = new T.Group(); scene.add(pack);          // всё, что поднимается вместе с коробкой
+    var base = new T.Group(); pack.add(base);
     mesh(slab(rr(W, W, R), t), paperIn, base);
     var wall = rr(W, W, R); wall.holes.push(rr(W - 2 * t, W - 2 * t, R - t));
     mesh(slab(wall, H), paper, base);
@@ -127,7 +129,7 @@
     label.position.set(-.38, .17, W / 2 + .002); base.add(label);
 
     /* ---------- торт ---------- */
-    var cake = new T.Group(); scene.add(cake);
+    var cake = new T.Group(); pack.add(cake);
     mesh(new T.CylinderGeometry(.6, .6, .016, 96), new T.MeshPhysicalMaterial({ color: lin("#ffffff"), roughness: .35, clearcoat: .5 }), cake).position.y = .008;
     var CR = .53, CH = .33;
     var topMat = new T.MeshPhysicalMaterial({ roughness: .42, clearcoat: .4, clearcoatRoughness: .35, envMapIntensity: .8 });
@@ -150,11 +152,20 @@
     /* ---------- крышка на петле вдоль задней стенки ---------- */
     var LW = W + 2 * (t + GAP), LS = .19, LR = R + t + GAP, LB = .006;
     var Y0 = H + .004, YTOP = Y0 + t + LB * 2;
-    var hinge = new T.Group(); hinge.position.set(0, Y0, -LW / 2); scene.add(hinge);
+    // Как у настоящей коробки-«ракушки»: крышка и дно из одного листа, сгиб вдоль задней стенки.
+    // Борта у крышки только спереди и по бокам, сзади борта нет, поэтому при закрытии ничего не пересекается.
+    var hinge = new T.Group(); hinge.position.set(0, Y0, -LW / 2); pack.add(hinge);
     var lid = new T.Group(); lid.position.z = LW / 2; hinge.add(lid);
     mesh(slab(rr(LW - 2 * LB, LW - 2 * LB, LR - LB), t, LB), paper, lid).position.y = LB;
-    var skirt = rr(LW, LW, LR); skirt.holes.push(rr(LW - 2 * t, LW - 2 * t, LR - t));
-    mesh(slab(skirt, LS), paper, lid).position.y = t + LB * 2 - LS;
+    var hw = LW / 2, sk = new T.Shape();              // П-образный борт (в координатах формы +y — это зад коробки)
+    var he = hw - LR;                                   // борта кончаются там, где начинается скругление заднего угла
+    sk.moveTo(-hw, he); sk.lineTo(-hw, -hw + LR); sk.quadraticCurveTo(-hw, -hw, -hw + LR, -hw);
+    sk.lineTo(hw - LR, -hw); sk.quadraticCurveTo(hw, -hw, hw, -hw + LR); sk.lineTo(hw, he);
+    sk.lineTo(hw - t, he); sk.lineTo(hw - t, -hw + LR); sk.quadraticCurveTo(hw - t, -hw + t, hw - LR, -hw + t);
+    sk.lineTo(-hw + LR, -hw + t); sk.quadraticCurveTo(-hw + t, -hw + t, -hw + t, -hw + LR); sk.lineTo(-hw + t, he); sk.lineTo(-hw, he);
+    mesh(slab(sk, LS), paper, lid).position.y = t + LB * 2 - LS;
+    // сгиб: полоска картона от задней стенки до линии петли
+    mesh(new T.BoxGeometry(LW - 2 * LR, t, LW / 2 - W / 2 + t), paper, pack).position.set(0, H - t / 2 + .004, -(LW / 2 + W / 2) / 2 + t / 2);
     var OPEN = -1.95;
 
     /* ---------- лента: плоская полоса, которая «ложится» по траектории ---------- */
@@ -174,22 +185,56 @@
       g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uv, 2));
       g.setIndex(idx); g.computeVertexNormals(); g.setDrawRange(0, 0);
       var m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m);
-      return function (u) { g.setDrawRange(0, Math.round(clamp(u) * n) * 6); m.visible = u > 0; };
+      var f = function (u) { g.setDrawRange(0, Math.round(clamp(u) * n) * 6); m.visible = u > 0; }; f.mesh = m; return f;
     }
-    var RW = .15, ribbons = [];
-    [0, 1].forEach(function (ax) {
-      var lift = .003 + ax * .002, Y = YTOP + lift, eo = LW / 2 + .004, ei = W / 2 + .004;
-      [-1, 1].forEach(function (s) {
-        var path = [[0, Y, 0], [s * (LW / 2 - .12), Y, 0], [s * (LW / 2 - .02), Y - .004, 0], [s * eo, Y - .03, 0],
-          [s * eo, Y - .1, 0], [s * eo, Y0 + t - LS + .02, 0], [s * ei, Y0 + t - LS + .004, 0], [s * ei, Y0 + t - LS - .03, 0], [s * ei, .2, 0], [s * ei, .012, 0]];
-        if (ax) path = path.map(function (p) { return [0, p[1], p[0]]; });
-        var dir = ax ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 0, 1);
-        ribbons.push({ ax: ax, set: strip(path, dir, RW, 90, satin) });
+    // Лента — замкнутая петля вокруг коробки. Сначала она свободная и повёрнута,
+    // потом поворачивается на место и затягивается по коробке.
+    var RW = .15, bands = [];
+    function band(ax) {
+      var n = 220, pos = new Float32Array(n * 6), idx = [], mat = satin.clone();
+      mat.transparent = true;
+      for (var k = 0; k < n; k++) { var k2 = (k + 1) % n; idx.push(k * 2, k * 2 + 1, k2 * 2, k * 2 + 1, k2 * 2 + 1, k2 * 2); }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setIndex(idx);
+      var m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; m.renderOrder = 2; pack.add(m);
+      var lift = .003 + ax * .0025;
+      function upd(sl) {
+        // скруглённый прямоугольник вокруг сечения коробки, sl — запас (слабина) ленты
+        var A = LW / 2 + .004 + sl, top = YTOP + lift + sl * .55, bot = -.004 - sl * .35, rc = .012 + sl * .6;
+        var hw2 = A - rc, hh = (top - bot) / 2 - rc, cy = (top + bot) / 2;
+        var segs = [2 * hw2, Math.PI * rc / 2, 2 * hh, Math.PI * rc / 2, 2 * hw2, Math.PI * rc / 2, 2 * hh, Math.PI * rc / 2], L = 0;
+        segs.forEach(function (v) { L += v; });
+        for (var k = 0; k < n; k++) {
+          var d = k / n * L, u, v, i2 = 0;
+          while (d > segs[i2] && i2 < 7) { d -= segs[i2]; i2++; }
+          var q = d / segs[i2];
+          if (i2 === 0) { u = -hw2 + q * 2 * hw2; v = top; }                                     // верх, слева направо
+          else if (i2 === 1) { var an = Math.PI / 2 - q * Math.PI / 2; u = hw2 + Math.cos(an) * rc; v = cy + hh + Math.sin(an) * rc; }
+          else if (i2 === 2) { u = A; v = cy + hh - q * 2 * hh; }
+          else if (i2 === 3) { an = -q * Math.PI / 2; u = hw2 + Math.cos(an) * rc; v = cy - hh + Math.sin(an) * rc; }
+          else if (i2 === 4) { u = hw2 - q * 2 * hw2; v = bot; }
+          else if (i2 === 5) { an = -Math.PI / 2 - q * Math.PI / 2; u = -hw2 + Math.cos(an) * rc; v = cy - hh + Math.sin(an) * rc; }
+          else if (i2 === 6) { u = -A; v = cy - hh + q * 2 * hh; }
+          else { an = Math.PI - q * Math.PI / 2; u = -hw2 + Math.cos(an) * rc; v = cy + hh + Math.sin(an) * rc; }
+          for (var e = 0; e < 2; e++) {
+            var j = (k * 2 + e) * 3, w2 = (e ? .5 : -.5) * RW;
+            if (ax) { pos[j] = w2; pos[j + 1] = v; pos[j + 2] = u; } else { pos[j] = u; pos[j + 1] = v; pos[j + 2] = w2; }
+          }
+        }
+        g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+      }
+      var last = -1;
+      bands.push(function (p) {            // p: 0 — лента ещё не появилась, 1 — затянута
+        m.visible = p > 0; if (!m.visible) return;
+        var sl = .5 * Math.pow(1 - p, 1.6);
+        if (Math.abs(sl - last) > 1e-5) { upd(sl); last = sl; }
+        m.rotation.y = (ax ? -.55 : .55) * Math.pow(1 - p, 1.3);
+        mat.opacity = sine(clamp(p * 9)); mat.transparent = mat.opacity < 1;
       });
-    });
+    }
+    band(0); band(1);
 
     /* ---------- бант из той же ленты ---------- */
-    var bow = new T.Group(); bow.position.set(0, YTOP + .008, 0); bow.rotation.y = -.18; scene.add(bow);
+    var bow = new T.Group(); bow.position.set(0, YTOP + .008, 0); bow.rotation.y = -.18; pack.add(bow);
     var loops = [], tails = [];
     [-1, 1].forEach(function (s) {
       loops.push(strip([[0, .01, 0], [s * .1, .1, -.02], [s * .26, .16, -.03], [s * .37, .1, -.01], [s * .33, .03, .02], [s * .17, .02, .02], [s * .02, .025, .005]],
@@ -201,11 +246,11 @@
 
     /* ---------- наклейка с облачком ---------- */
     var stickerMat = new T.MeshPhysicalMaterial({ transparent: true, roughness: .35, clearcoat: .6, clearcoatRoughness: .2, envMapIntensity: .9 });
-    var sticker = new T.Mesh(new T.CircleGeometry(.2, 64), stickerMat);
-    sticker.rotation.x = -Math.PI / 2; sticker.position.set(.42, YTOP + .004, .38); sticker.receiveShadow = true; scene.add(sticker);
+    var sticker = new T.Mesh(new T.CircleGeometry(.23, 64), stickerMat);
+    sticker.rotation.x = -Math.PI / 2; sticker.position.set(.42, YTOP + .004, .38); sticker.receiveShadow = true; pack.add(sticker);
 
     /* ---------- надписи и наклейка (после загрузки шрифта и облачка) ---------- */
-    var cloudIm = null;
+    var cloudIm = null, photoIm = null;
     function paintTexts() {
       label.material.map = tex(canvas(512, 128, function (x, w, h) {
         x.fillStyle = "#012cd3"; x.font = "400 84px Unbounded, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
@@ -220,6 +265,14 @@
       }));
       tt.center.set(.5, .5); tt.rotation = Math.PI; topMat.map = tt;
       stickerMat.map = tex(canvas(512, 512, function (x, w) {
+        if (photoIm) {                       // наклейка-этикетка с фото заказанного десерта
+          x.fillStyle = "#fbf8f2"; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 3, 0, 7); x.fill();
+          x.save(); x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 26, 0, 7); x.clip();
+          var iw = photoIm.width, ih = photoIm.height, sz = Math.min(iw, ih * .75), cx = iw / 2, cy = ih * .58;
+          x.drawImage(photoIm, cx - sz / 2, Math.max(0, cy - sz / 2), sz, sz, 26, 26, w - 52, w - 52); x.restore();
+          x.strokeStyle = "#012cd3"; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 14, 0, 7); x.stroke();
+          return;
+        }
         x.fillStyle = "#012cd3"; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 3, 0, 7); x.fill();
         x.strokeStyle = "rgba(255,255,255,.3)"; x.lineWidth = 4; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 18, 0, 7); x.stroke();
         if (cloudIm) { var cw = w * .64, ch = cw * cloudIm.height / cloudIm.width; x.drawImage(cloudIm, (w - cw) / 2, (w - ch) / 2, cw, ch); }
@@ -239,14 +292,22 @@
       // 1.8–3.3 с: крышка закрывается на петле и мягко ложится
       var l = seg(tt, 1.8, 3.3);
       hinge.rotation.x = OPEN * (1 - (l < .7 ? .82 * quart(l / .7) : .82 + .18 * outQuint((l - .7) / .3)));
-      // 3.2–4.6 с: лента ложится от центра к краям и стекает по бокам
-      ribbons.forEach(function (r) { var a0 = 3.2 + r.ax * .35; r.set(sine(seg(tt, a0, a0 + 1.05))); });
-      // 4.4–5.4 с: бант — хвосты, затем петли, затем узелок
-      tails.forEach(function (f) { f(sine(seg(tt, 4.4, 4.95))); });
-      loops.forEach(function (f, k) { f(sine(seg(tt, 4.6 + k * .12, 5.3 + k * .12))); });
-      var kn = outCubic(seg(tt, 5.0, 5.5)); knot.visible = kn > 0; knot.scale.set(.075 * kn + 1e-4, .052 * kn + 1e-4, .085 * kn + 1e-4);
-      // 5.2–6.0 с: наклейка опускается и ложится
-      var st = seg(tt, 5.2, 6.0), se = outQuint(st);
+      // 3.3–5.6 с: коробку чуть приподнимают, лента надевается и затягивается, коробку ставят обратно
+      var up = sine(seg(tt, 3.25, 3.95)) * (1 - sine(seg(tt, 5.0, 5.7)));
+      pack.position.y = up * .24;
+      blob.scale.setScalar(1 + up * .25); blob.material.opacity = 1 - up * .45;
+      bands[0](sine(seg(tt, 3.5, 4.7)));
+      bands[1](sine(seg(tt, 3.95, 5.15)));
+      // 5.3–6.3 с: бант — хвосты выскальзывают, петли расправляются, узелок затягивается
+      var bt = seg(tt, 5.3, 6.3);
+      tails.forEach(function (f, k) { var u = sine(seg(bt, 0, .5)); f(1); f.mesh.visible = u > 0; f.mesh.scale.set(Math.max(1e-3, u), 1, Math.max(1e-3, u)); });
+      loops.forEach(function (f, k) {
+        var u = sine(seg(bt, .15 + k * .1, .8 + k * .1)); f(1); f.mesh.visible = u > 0;
+        f.mesh.scale.setScalar(Math.max(1e-3, u)); f.mesh.rotation.z = (k ? -1 : 1) * .7 * (1 - u);
+      });
+      var kn = sine(seg(bt, .45, .9)); knot.visible = kn > 0; knot.scale.set(.075 * kn + 1e-4, .052 * kn + 1e-4, .085 * kn + 1e-4);
+      // 6.2–7.0 с: наклейка опускается и ложится
+      var st = seg(tt, 6.2, 7.0), se = outQuint(st);
       sticker.visible = st > 0; stickerMat.opacity = sine(clamp(st * 2));
       sticker.position.y = YTOP + .004 + (1 - se) * .22;
       sticker.rotation.z = -.3 - (1 - se) * .5;
@@ -297,7 +358,15 @@
     Promise.all([fontsReady, cloudReady]).then(paintTexts, paintTexts);
 
     return {
-      play: function (cb) { T0 = null; playing = true; packed = false; done = cb || null; kick(); },
+      play: function (cb, opts) {
+        T0 = null; playing = true; packed = false; done = cb || null;
+        var url = opts && opts.photo;
+        if (url && (!photoIm || photoIm.dataset.src !== url)) {
+          var im = new Image(); im.dataset.src = url;
+          im.onload = function () { photoIm = im; paintTexts(); }; im.src = url;
+        } else if (!url && photoIm) { photoIm = null; paintTexts(); }
+        kick();
+      },
       reset: function () { T0 = null; playing = false; packed = false; done = null; kick(); },
       still: function (tt) { if (raf) cancelAnimationFrame(raf); raf = 0; playing = false; packed = true; pose(tt, 0); renderer.render(scene, cam); }   // кадр ролика по времени, для проверки
     };
@@ -308,10 +377,10 @@
     var api = null, queued = null;
     withThree(function () {
       api = build(el, window.THREE);
-      if (queued) { api[queued[0]](queued[1]); queued = null; }
+      if (queued) { api[queued[0]](queued[1], queued[2]); queued = null; }
     });
     return {
-      play: function (cb) { if (api) api.play(cb); else queued = ["play", cb]; },
+      play: function (cb, opts) { if (api) api.play(cb, opts); else queued = ["play", cb, opts]; },
       reset: function () { if (api) api.reset(); else queued = ["reset"]; },
       still: function (tt) { if (api) api.still(tt); }
     };

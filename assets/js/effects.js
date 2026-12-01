@@ -447,7 +447,7 @@
         return;
       }
       busy = true; btn.disabled = true;
-      box.play(function () { busy = false; btn.disabled = false; st.classList.add("is-done"); btn.textContent = "Ещё раз"; });
+      box.play(function () { busy = false; btn.disabled = false; st.classList.add("is-done"); btn.textContent = "Ещё раз"; }, { photo: "assets/img/photos/mochi.jpg" });
     });
   })();
 })();
