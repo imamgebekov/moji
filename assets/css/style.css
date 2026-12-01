@@ -368,3 +368,37 @@ p { margin: 0; }
   .pals-hide { opacity: .8; transform: none; width: 20px; height: 20px; line-height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .pal *, .pal-fx { animation: none !important; } }
+
+/* ---------- Стеклянная линза в шапке страниц ---------- */
+.page-head-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
+.glass-stage { position: relative; width: clamp(280px, 33vw, 460px); aspect-ratio: 1; }
+.glass-bg { position: absolute; inset: 0; display: grid; place-items: center; }
+.glass-bg img { width: 94%; height: auto; display: block; }
+.glass-lens {
+  --x: 0px; --y: 0px; --s: 1;
+  position: absolute; left: 0; top: 0; width: 46%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate3d(var(--x), var(--y), 0) scale(var(--s)); will-change: transform;
+  box-shadow: 0 28px 50px -18px rgba(22, 20, 15, .32), 0 6px 14px -6px rgba(22, 20, 15, .16);
+}
+.glass-view { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--cream-light); isolation: isolate; }
+.glass-fx { position: absolute; inset: 0; filter: url(#glass-refract); background: var(--cream-light); }
+.glass-inner { position: absolute; left: 0; top: 0; }
+/* блики и ободок: светлый край сверху, мягкий отсвет снизу, тонкая кромка */
+.glass-shine {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 34% 16%, rgba(255, 255, 255, .78), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(60% 30% at 62% 94%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .22) 80%, rgba(1, 44, 211, .10) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .75),
+    inset 0 3px 2px -1px rgba(255, 255, 255, .95),
+    inset 0 -6px 10px -4px rgba(1, 44, 211, .18),
+    inset 12px 16px 28px -14px rgba(255, 255, 255, .7);
+}
+.glass-defs { position: absolute; width: 0; height: 0; }
+@media (max-width: 760px) {
+  .page-head-grid { grid-template-columns: 1fr; gap: 28px; }
+  .glass-stage { width: min(88vw, 340px); aspect-ratio: 4 / 3; justify-self: center; }
+  .glass-lens { width: 52%; }
+}
