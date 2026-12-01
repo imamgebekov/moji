@@ -295,3 +295,75 @@ p { margin: 0; }
   .dishes, .menu-group .dishes { grid-template-columns: minmax(0, 1fr); }
 }
 .start .steps { margin-top: 36px; }
+
+/* ---------- Печенька и облачко: живые стикеры на главной ---------- */
+.pals { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none; }
+.pal { position: absolute; left: 0; bottom: 6px; will-change: transform; }
+.pal svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: auto; cursor: pointer;
+  filter: drop-shadow(0 0 1.5px rgba(246, 241, 233, .95)) drop-shadow(0 5px 6px rgba(22, 20, 15, .12)); }
+.pal-cookie { width: 70px; z-index: 1; }
+.pal-cloud { width: 82px; bottom: 0; z-index: 2; }
+.pal-cloud svg { pointer-events: none; }
+.pal-flip { display: block; transform: scaleX(var(--dir, 1)); transition: transform .25s; }
+.pal-float { display: block; animation: pal-float 4s ease-in-out infinite; }
+
+.pal g, .pal path { transform-box: fill-box; }
+.ck-eyes, .cl-eyes { transition: transform .15s ease-out; }
+.ck-eyes path, .cl-eyes path, .cl-mouth path { transform-origin: center; transition: transform .1s; }
+.is-blink .ck-eyes path, .is-blink .cl-eyes path, .is-sleep .cl-eyes path { transform: scaleY(.12); }
+.is-sleep .pal-float { animation-duration: 6s; }
+.is-happy .cl-mouth path { transform: scale(1.5); }
+.ck-crumbs { animation: pal-crumbs 3s ease-in-out infinite; }
+
+.pal-cookie.is-walk .ck-legL { animation: pal-legL .34s ease-in-out infinite alternate; }
+.pal-cookie.is-walk .ck-legR { animation: pal-legR .34s ease-in-out infinite alternate; }
+.pal-cookie.is-walk .ck-head { animation: pal-bob .17s ease-in-out infinite alternate; }
+.ck-legL { transform-origin: 90% 4%; } .ck-legR { transform-origin: 3% 3%; } .ck-head { transform-origin: 50% 100%; }
+.pal-cookie.is-hop .pal-flip { animation: pal-hop .55s cubic-bezier(.3, .6, .4, 1); }
+.pal-cloud.is-startle .pal-float { animation: pal-startle .6s ease-out, pal-float 4s ease-in-out .6s infinite; }
+.pal-cloud.is-rain .pal-float { animation: pal-shake .22s ease-in-out infinite alternate; }
+.pals.is-hiding .pal-cookie { opacity: 0; transition: opacity .3s .2s; }
+.pal-cookie { transition: opacity .25s; }
+
+.pal-fx { position: absolute; pointer-events: none; }
+.pal-drop { width: 3px; height: 9px; border-radius: 2px; background: var(--blue); rotate: var(--rot);
+  animation: pal-fall .8s cubic-bezier(.5, 0, 1, .6) forwards; }
+.pal-drop:nth-child(3n) { background: #e9a6b3; } .pal-drop:nth-child(3n+1) { background: #f2c94c; }
+.pal-crumb { width: 6px; height: 5px; border: 2px solid var(--blue); border-radius: 40%; background: var(--cream-light);
+  animation: pal-crumb .9s ease-out forwards; }
+.pal-heart { width: 14px; height: 14px; animation: pal-heart 1.6s ease-out forwards; }
+.pal-heart::before { content: ""; position: absolute; inset: 0; background: var(--blue);
+  clip-path: path("M7 13 1.6 7.6A3.4 3.4 0 0 1 7 3.3a3.4 3.4 0 0 1 5.4 4.3Z"); }
+
+.pals-hide { position: absolute; top: -6px; right: -8px; width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: var(--ink); color: var(--cream-light); font: 500 14px/22px Manrope, sans-serif; cursor: pointer;
+  pointer-events: auto; opacity: 0; transform: scale(.7); transition: opacity .2s, transform .2s; }
+.pal-cookie:hover .pals-hide, .pals-hide:focus-visible { opacity: 1; transform: none; }
+.pal-bubble { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; white-space: nowrap;
+  padding: 8px 12px; border-radius: 2px; background: var(--cream-light); color: var(--ink);
+  font: 500 13px/1.2 Manrope, sans-serif; box-shadow: 0 6px 20px rgba(22, 20, 15, .12);
+  opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+.pals.is-talk .pal-bubble { opacity: 1; transform: none; }
+.pals.is-gone { opacity: 0; transition: opacity .35s; }
+
+@keyframes pal-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes pal-crumbs { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px) rotate(-4deg); } }
+@keyframes pal-legL { from { transform: rotate(-16deg); } to { transform: rotate(12deg); } }
+@keyframes pal-legR { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+@keyframes pal-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-10px) rotate(2deg); } }
+@keyframes pal-hop { 0% { transform: scaleX(var(--dir, 1)); } 20% { transform: scaleX(var(--dir, 1)) scale(1.1, .88); }
+  50% { transform: scaleX(var(--dir, 1)) translateY(-22px) scale(.95, 1.06); } 100% { transform: scaleX(var(--dir, 1)); } }
+@keyframes pal-startle { 0% { transform: none; } 30% { transform: translateY(-14px) scale(1.08); } 60% { transform: rotate(-6deg); } 100% { transform: none; } }
+@keyframes pal-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes pal-fall { from { transform: translateY(0); opacity: 1; } to { transform: translateY(124px); opacity: .2; } }
+@keyframes pal-crumb { to { transform: translate(var(--dx), calc(-1 * var(--dy))) rotate(var(--r)); opacity: 0; } }
+@keyframes pal-heart { 0% { transform: scale(.2); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; }
+  100% { transform: translateY(-46px) scale(1); opacity: 0; } }
+
+.pals.is-still .pal-float, .pals.is-still .ck-crumbs { animation: none; }
+.pals.is-still .pal-cloud { transform: translate(64px, -54px); }
+@media (max-width: 760px) {
+  .pal-cookie { width: 56px; } .pal-cloud { width: 66px; }
+  .pals-hide { opacity: .8; transform: none; width: 20px; height: 20px; line-height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pal *, .pal-fx { animation: none !important; } }
