@@ -152,55 +152,121 @@
   })();
 
   /* ---------- 3. логотип из взбитых сливок ---------- */
+  // Буквы выложены «розочками» из кондитерского мешка со звёздной насадкой.
+  // При первом показе их отсаживают слева направо, курсор продавливает крем,
+  // он пружинит обратно; изредка по буквам пробегает блик.
   (function () {
     var st = document.getElementById("fx-cream"); if (!st) return;
-    var cv = canvasOf(st), dots = [], sprite, R = 3.4, ptr = null;
-    function makeSprite(r) {
-      var c = document.createElement("canvas"), s = Math.ceil(r * 2 * DPR + 4); c.width = c.height = s;
+    var cv = canvasOf(st), dots = [], R = 3.4, ptr = null, T0 = -1, SPR = [], SH = null, GL = null;
+    var awake = 1, tail = 0, glint = { at: 3.2 };
+    function rosette(r, rot) {
+      var s = Math.ceil(r * 2.3 * DPR) + 2, c = document.createElement("canvas"); c.width = c.height = s;
       var x = c.getContext("2d"), m = s / 2, rr = r * DPR;
-      var g = x.createRadialGradient(m - rr * .35, m - rr * .45, rr * .1, m, m, rr);
-      g.addColorStop(0, "#ffffff"); g.addColorStop(.55, "#fbf5ea"); g.addColorStop(1, "#d9cbb4");
-      x.fillStyle = g; x.beginPath(); x.arc(m, m, rr, 0, 7); x.fill();
+      var g = x.createRadialGradient(m - rr * .4, m - rr * .5, rr * .05, m, m, rr * 1.05);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(.45, "#fdf8ef"); g.addColorStop(.85, "#eadcc6"); g.addColorStop(1, "#d6c3a6");
+      x.fillStyle = g; x.beginPath();
+      for (var i = 0; i <= 64; i++) {           // край в мелкую волну, как от звёздной насадки
+        var a = i / 64 * 6.2832, k = rr * (1 + .07 * Math.cos(a * 8 + rot));
+        x[i ? "lineTo" : "moveTo"](m + Math.cos(a) * k, m + Math.sin(a) * k);
+      }
+      x.fill();
+      x.lineCap = "round";
+      for (var j = 0; j < 8; j++) {             // закрученные рёбрышки
+        var a0 = rot + j * .785;
+        for (var pass = 0; pass < 2; pass++) {
+          x.beginPath();
+          for (var q = 0; q <= 12; q++) {
+            var u = .12 + q / 12 * .85, ang = a0 + u * 1.5 + (pass ? .16 : 0);
+            x[q ? "lineTo" : "moveTo"](m + Math.cos(ang) * rr * u, m + Math.sin(ang) * rr * u);
+          }
+          x.strokeStyle = pass ? "rgba(255,255,255,.75)" : "rgba(150,122,86,.28)";
+          x.lineWidth = rr * (pass ? .09 : .13); x.stroke();
+        }
+      }
+      var h = x.createRadialGradient(m - rr * .25, m - rr * .3, 0, m - rr * .25, m - rr * .3, rr * .35);
+      h.addColorStop(0, "rgba(255,255,255,.95)"); h.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = h; x.fillRect(0, 0, s, s);
+      return c;
+    }
+    function blob(r, inner, outer) {
+      var s = Math.ceil(r * 2 * DPR) + 2, c = document.createElement("canvas"); c.width = c.height = s;
+      var x = c.getContext("2d"), m = s / 2, g = x.createRadialGradient(m, m, 0, m, m, r * DPR);
+      g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, s, s);
       return c;
     }
     function setup() {
       cv.fit();
-      R = Math.max(2.6, cv.w / 150);
-      sprite = makeSprite(R * 1.25);
-      var box = logoBox(cv.w, cv.h, .84, .5), m = logoMask(cv.w, cv.h, box), step = R * 1.7;
+      R = Math.max(3.6, Math.min(7, cv.w / 95));
+      SPR = []; for (var v = 0; v < 5; v++) SPR.push(rosette(R * 1.22, v * 1.26));
+      SH = blob(R * 1.7, "rgba(0,12,70,.42)", "rgba(0,12,70,0)");
+      GL = blob(R * 1.4, "rgba(255,255,255,.9)", "rgba(255,255,255,0)");
+      var box = logoBox(cv.w, cv.h, .84, .5), m = logoMask(cv.w, cv.h, box), step = R * 1.55, row = 0;
       dots = [];
-      for (var y = box[1]; y < box[1] + box[3]; y += step * .87) {
-        var row = Math.round((y - box[1]) / (step * .87));
+      for (var y = box[1]; y < box[1] + box[3]; y += step * .87, row++) {
         for (var x = box[0] + (row % 2 ? step / 2 : 0); x < box[0] + box[2]; x += step) {
-          var xi = Math.round(x), yi = Math.round(y);
-          if (m[yi * cv.w + xi]) dots.push({ hx: x, hy: y, x: x, y: y, vx: 0, vy: 0, z: 1, j: Math.random() * 6.28 });
+          var jx = x + (Math.random() - .5) * R * .35, jy = y + (Math.random() - .5) * R * .35;
+          var xi = Math.round(jx), yi = Math.round(jy);
+          if (xi < 0 || yi < 0 || xi >= cv.w || yi >= cv.h || !m[yi * cv.w + xi]) continue;
+          dots.push({ hx: jx, hy: jy, x: jx, y: jy, vx: 0, vy: 0, z: 1, vz: 0, k: (Math.random() * 5) | 0,
+            sc: .9 + Math.random() * .22, d: (jx - box[0]) / box[2] * 1.5 + Math.random() * .18 });
         }
       }
+      dots.sort(function (a, b) { return a.hy - b.hy; });   // нижние ряды ложатся поверх верхних
+      if (reduce) T0 = -99;
+      awake = 1;
     }
-    pointer(st, function (k, p) { ptr = p; });
+    function ease(u) { if (u <= 0) return 0; if (u >= 1) return 1; var c = 2.2; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); }
+    pointer(st, function (k, p) { ptr = p; awake = 1; });
+    st.addEventListener("dblclick", function () { T0 = -1; awake = 1; });   // отсадить заново
     onLogo(setup);
     window.addEventListener("resize", function () { onLogo(setup); });
     loop(st, function (dt, t) {
-      var x = cv.ctx; x.clearRect(0, 0, cv.w, cv.h);
-      var RR = cv.w * .1, sz = sprite ? sprite.width / DPR : 0;
+      if (!dots.length) return;
+      if (T0 === -1) T0 = t;
+      var age = t - T0, piping = age < 2.2;
+      var gl = !reduce && t > glint.at && t < glint.at + 1.3;
+      if (!awake && !piping && !gl && !tail) { if (t > glint.at + 1.3) glint.at = t + 5 + Math.random() * 3; return; }
+      var x = cv.ctx, RR = Math.max(40, cv.w * .1), moving = 0;
       for (var i = 0; i < dots.length; i++) {
-        var d = dots[i], ax = (d.hx - d.x) * 140, ay = (d.hy - d.y) * 140, zt = 1;
+        var d = dots[i], ax = (d.hx - d.x) * 150, ay = (d.hy - d.y) * 150, zt = 1;
         if (ptr) {
           var dx = d.x - ptr[0], dy = d.y - ptr[1], dist = Math.hypot(dx, dy);
           if (dist < RR) {
-            var f = 1 - dist / RR;
-            ax += dx / (dist + .1) * f * 2600; ay += dy / (dist + .1) * f * 2600;
-            zt = 1 - f * .55;          // крем продавливается
+            var f = 1 - dist / RR; f *= f * (3 - 2 * f);
+            ax += dx / (dist + .1) * f * 1300; ay += dy / (dist + .1) * f * 1300;
+            zt = 1 - f * .6;
           }
         }
-        d.vx = (d.vx + ax * dt) * Math.exp(-dt * 9); d.vy = (d.vy + ay * dt) * Math.exp(-dt * 9);
+        d.vx = (d.vx + ax * dt) * Math.exp(-dt * 7); d.vy = (d.vy + ay * dt) * Math.exp(-dt * 7);
         d.x += d.vx * dt; d.y += d.vy * dt;
-        d.z += (zt - d.z) * (1 - Math.exp(-dt * (zt < d.z ? 18 : 6)));
-        var s = sz * d.z * (1 + .03 * Math.sin(t * 2 + d.j));
-        x.globalAlpha = .75 + .25 * d.z;
-        x.drawImage(sprite, d.x - s / 2, d.y - s / 2, s, s);
+        d.vz = (d.vz + (zt - d.z) * 260 * dt) * Math.exp(-dt * 11); d.z += d.vz * dt;   // крем пружинит
+        moving += Math.abs(d.vx) + Math.abs(d.vy) + Math.abs(d.vz) * 40 + Math.abs(d.z - zt) * 40;
+      }
+      x.clearRect(0, 0, cv.w, cv.h);
+      var sw = SH.width / DPR, sz = SPR[0].width / DPR, ox = R * .35, oy = R * .7, band = cv.w * .12;
+      var gx = gl ? (t - glint.at) / 1.3 * (cv.w + cv.h + band * 2) - band : 0;
+      for (var pass = 0; pass < 2; pass++) {
+        for (var j = 0; j < dots.length; j++) {
+          var q = dots[j], e = piping ? ease((age - q.d) / .45) : 1;
+          if (e <= 0) continue;
+          var s = q.sc * Math.max(.2, q.z) * e;
+          if (pass === 0) {
+            var ss = sw * s; x.globalAlpha = Math.min(1, e) * (.5 + .5 * q.z);
+            x.drawImage(SH, q.x + ox * q.z - ss / 2, q.y + oy * q.z - ss / 2, ss, ss);
+          } else {
+            var sp = sz * s, lift = (1 - e) * R * 2.5;
+            x.globalAlpha = 1;
+            x.drawImage(SPR[q.k], q.x - sp / 2, q.y - sp / 2 - lift, sp, sp);
+            if (gl) {
+              var g = 1 - Math.abs(q.x + q.y * .6 - gx) / band;
+              if (g > 0) { x.globalAlpha = g * g * .8; var gs = GL.width / DPR * s; x.drawImage(GL, q.x - gs / 2 - R * .3, q.y - gs / 2 - R * .3, gs, gs); }
+            }
+          }
+        }
       }
       x.globalAlpha = 1;
+      awake = (ptr || moving > dots.length * .02) ? 1 : 0;
+      tail = (piping || gl) ? 1 : 0;   // после отсадки и блика нужен ещё один чистый кадр
     });
   })();
 
@@ -369,22 +435,18 @@
     st.addEventListener("click", function () { st.classList.toggle("is-open"); });
   })();
 
-  /* ---------- 7. бенто: упаковка заказа ---------- */
+  /* ---------- 7. бенто: упаковка заказа (сама коробка в bento.js) ---------- */
   (function () {
-    var st = document.getElementById("fx-bento"); if (!st) return;
-    var cloud = st.querySelector(".bento-cloud");
-    if (window.MOJI_ART) {
-      var tmp = document.createElement("div"); tmp.innerHTML = window.MOJI_ART.cloud;
-      var src = tmp.firstChild; cloud.setAttribute("viewBox", src.getAttribute("viewBox")); cloud.innerHTML = src.innerHTML;
-    }
-    var btn = document.getElementById("bento-go");
+    var st = document.getElementById("fx-bento"); if (!st || !window.MojiBento) return;
+    var box = window.MojiBento.mount(st.querySelector(".bento-art")), btn = document.getElementById("bento-go"), busy = false;
     btn.addEventListener("click", function () {
-      if (st.classList.contains("is-packed")) {
-        st.classList.remove("is-packed"); btn.textContent = "Оформить заказ";
+      if (busy) return;
+      if (st.classList.contains("is-done")) {
+        st.classList.remove("is-done"); box.reset(); btn.textContent = "Заказать";
         return;
       }
-      st.classList.add("is-packed");
-      btn.textContent = "Ещё раз";
+      busy = true; btn.disabled = true;
+      box.play(function () { busy = false; btn.disabled = false; st.classList.add("is-done"); btn.textContent = "Ещё раз"; });
     });
   })();
 })();

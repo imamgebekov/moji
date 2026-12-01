@@ -1,0 +1,44 @@
+/* Бенто-коробка Moji: анимация «заказ упакован» (assets/js/bento.js) */
+.bento svg.bt { display: block; width: 100%; height: auto; overflow: visible; }
+.bt-brand { font: 400 11px/1 var(--display, sans-serif); fill: #012cd3; letter-spacing: .22em; opacity: .85; }
+.bt-word { font: 300 30px/1 var(--display, sans-serif); fill: #012cd3; letter-spacing: .04em; }
+.bt-box { transform-box: view-box; transform-origin: 200px 276px; }
+.bt-lid, .bt-puff, .bt-spark { opacity: 0; }
+.bt-lid { transform: translateY(-150px); }
+.bt-rib, .bt-sheen { fill: none; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.bt-rib { stroke: #012cd3; stroke-width: 18; }
+.bt-sheen { stroke: #5b78ff; stroke-width: 3; opacity: .55; }
+.bt-bow, .bt-sticker, .bt-puff, .bt-spark, .bt-loop { transform-box: fill-box; transform-origin: 50% 50%; }
+.bt-bow { transform: scale(0); }
+.bt-loop-l { transform-origin: 100% 60%; }
+.bt-loop-r { transform-origin: 0 60%; }
+.bt-sticker { transform: scale(0); opacity: 0; }
+
+.is-packed .bt-lid { animation: bt-lid .62s cubic-bezier(.55, 0, .7, .3) forwards; }
+.is-packed .bt-box { animation: bt-squash .5s .55s ease-out; }
+.is-packed .bt-shadow { animation: bt-shadow .5s .55s ease-out; }
+.is-packed .bt-puff { animation: bt-puff .6s .58s ease-out; }
+.is-packed .bt-puff-r { animation-name: bt-puff-r; }
+.is-packed .bt-rib-v { animation: bt-draw .5s .9s cubic-bezier(.6, 0, .3, 1) forwards; }
+.is-packed .bt-rib-h { animation: bt-draw .45s 1.3s cubic-bezier(.6, 0, .3, 1) forwards; }
+.is-packed .bt-bow { animation: bt-bow .6s 1.72s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.is-packed .bt-loop { animation: bt-wobble 1.1s 2s ease-out; }
+.is-packed .bt-sticker { animation: bt-stick .45s 2.2s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+.is-packed .bt-spark { animation: bt-spark .9s calc(2.45s + var(--i) * .07s) ease-out; }
+
+@keyframes bt-lid { 0% { opacity: 0; transform: translateY(-150px); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes bt-squash { 0% { transform: none; } 30% { transform: scale(1.02, .965); } 65% { transform: scale(.995, 1.01); } 100% { transform: none; } }
+@keyframes bt-shadow { 30% { transform: scaleX(1.06); opacity: .2; } }
+@keyframes bt-puff { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: translate(-16px, -6px) scale(2.2); } }
+@keyframes bt-puff-r { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: translate(16px, -6px) scale(2.2); } }
+@keyframes bt-draw { to { stroke-dashoffset: 0; } }
+@keyframes bt-bow { 0% { transform: scale(0) rotate(-20deg); } 100% { transform: scale(1); } }
+@keyframes bt-wobble { 0% { transform: none; } 20% { transform: rotate(-7deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { transform: none; } }
+@keyframes bt-stick { 0% { opacity: 0; transform: scale(2.4) rotate(-30deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes bt-spark { 0% { opacity: 0; transform: scale(0) rotate(0); } 35% { opacity: 1; transform: scale(1.1) rotate(45deg); } 100% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+.bt-shadow { transform-box: fill-box; transform-origin: 50% 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-packed .bt-lid, .is-packed .bt-rib-v, .is-packed .bt-rib-h, .is-packed .bt-bow, .is-packed .bt-sticker { animation-duration: .01s; animation-delay: 0s; }
+  .is-packed .bt-box, .is-packed .bt-shadow, .is-packed .bt-puff, .is-packed .bt-loop, .is-packed .bt-spark { animation: none; }
+}
