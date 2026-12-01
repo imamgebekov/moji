@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DUR = 7.9, threeWaiters = null;
+  var DUR = 7.7, threeWaiters = null;
 
   function withThree(cb) {
     if (window.THREE) return cb();
@@ -115,8 +115,8 @@
         x.fillStyle = "rgb(" + (v | 0) + "," + (v | 0) + "," + (v | 0) + ")"; x.fillRect(u, 0, 1, h);
       }
     }));
-    var satin = new T.MeshPhysicalMaterial({ color: lin("#0a22a6"), map: weave, roughness: .3, metalness: 0, clearcoat: .4, clearcoatRoughness: .25,
-      envMapIntensity: .85, side: T.DoubleSide });
+    var satin = new T.MeshPhysicalMaterial({ color: lin("#0a22a6"), map: weave, roughness: .42, metalness: 0, clearcoat: .15, clearcoatRoughness: .4,
+      envMapIntensity: .55, side: T.DoubleSide });
     var glossBlue = new T.MeshPhysicalMaterial({ color: lin("#0628c4"), roughness: .2, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 });
     var creamM = new T.MeshPhysicalMaterial({ color: lin("#fbf6ee"), roughness: .45, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .8 });
     var rasp = new T.MeshPhysicalMaterial({ color: lin("#b3203c"), roughness: .28, clearcoat: 1, clearcoatRoughness: .12 });
@@ -254,80 +254,49 @@
       var m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m);
       var f = function (u) { g.setDrawRange(0, Math.round(clamp(u) * n) * 6); m.visible = u > 0; }; f.mesh = m; return f;
     }
-    // Лента — одна непрерывная полоса. Она идёт от центра крышки к краю, вниз по боку,
-    // под дном, вверх по другому боку, через верх к центру, там поворачивает
-    // и делает второй виток поперёк. Уложенная часть лежит вплотную к граням,
-    // а свободный конец с натяжением тянется к «катушке», которая обходит коробку чуть впереди.
-    var RW = .15;
-    // точка на скруглённом прямоугольнике вокруг сечения коробки; f — доля пути от центра верха
-    function ring(f, sl, lift) {
-      var A = LW / 2 + .004 + sl, top = YTOP + lift + sl * .5, bot = -.004 - sl * .4, rc = .018 + sl * .5;
-      var hw2 = A - rc, hh = (top - bot) / 2 - rc, cy = (top + bot) / 2, q4 = Math.PI * rc / 2;
-      var segs = [hw2, q4, 2 * hh, q4, 2 * hw2, q4, 2 * hh, q4, hw2], L = 0, i2 = 0, an;
-      segs.forEach(function (v) { L += v; });
-      var d = (((f % 1) + 1) % 1) * L;
-      while (i2 < 8 && d > segs[i2]) { d -= segs[i2]; i2++; }
-      var q = segs[i2] ? d / segs[i2] : 0;
-      if (i2 === 0) return [q * hw2, top];
-      if (i2 === 1) { an = Math.PI / 2 - q * Math.PI / 2; return [hw2 + Math.cos(an) * rc, cy + hh + Math.sin(an) * rc]; }
-      if (i2 === 2) return [A, cy + hh - q * 2 * hh];
-      if (i2 === 3) { an = -q * Math.PI / 2; return [hw2 + Math.cos(an) * rc, cy - hh + Math.sin(an) * rc]; }
-      if (i2 === 4) return [hw2 - q * 2 * hw2, bot];
-      if (i2 === 5) { an = -Math.PI / 2 - q * Math.PI / 2; return [-hw2 + Math.cos(an) * rc, cy - hh + Math.sin(an) * rc]; }
-      if (i2 === 6) return [-A, cy - hh + q * 2 * hh];
-      if (i2 === 7) { an = Math.PI - q * Math.PI / 2; return [-hw2 + Math.cos(an) * rc, cy + hh + Math.sin(an) * rc]; }
-      return [-hw2 + q * hw2, top];
-    }
-    function at3(ax, uv) { return ax ? [0, uv[1], uv[0]] : [uv[0], uv[1], 0]; }
-    var WN = 260, wrapPos = new Float32Array(WN * 2 * 2 * 3), wrapIdx = [];
-    for (var ax = 0; ax < 2; ax++) {
-      for (var k = 0; k < WN; k++) {
-        var P3 = at3(ax, ring(k / (WN - 1), 0, .003 + ax * .0025)), base3 = (ax * WN + k) * 2;
-        for (var e = 0; e < 2; e++) {
-          var j = (base3 + e) * 3, w2 = (e ? .5 : -.5) * RW;
-          wrapPos[j] = P3[0] + (ax ? w2 : 0); wrapPos[j + 1] = P3[1]; wrapPos[j + 2] = P3[2] + (ax ? 0 : w2);
-        }
-        if (k < WN - 1) { var v0 = base3; wrapIdx.push(v0, v0 + 1, v0 + 2, v0 + 1, v0 + 3, v0 + 2); }
+    // Лента настоящей длины существует с первого кадра: две полосы лежат крестом на столе,
+    // коробка стоит на них. Упаковщик поднимает концы по бокам (полоса поворачивается вокруг
+    // нижнего ребра), загибает их через верхнее ребро и сводит на крышке крест-накрест.
+    // Пока концы в движении, лента чуть провисает; в конце слабина уходит и она прижимается к граням.
+    var RW = .15, LIFT = .004, FN = 70, flaps = [];
+    function flap(ax, s) {
+      var n = FN * 3, pos = new Float32Array((n + 1) * 6), uv = new Float32Array((n + 1) * 4), idx = [];
+      for (var k = 0; k <= n; k++) {
+        uv[k * 4] = 0; uv[k * 4 + 1] = k / n * 6; uv[k * 4 + 2] = 1; uv[k * 4 + 3] = k / n * 6;
+        if (k < n) idx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
       }
-    }
-    var wrapG = new T.BufferGeometry();
-    var wrapUv = new Float32Array(WN * 2 * 2 * 2);
-    for (k = 0; k < WN * 2; k++) { wrapUv[k * 4] = 0; wrapUv[k * 4 + 1] = k / WN; wrapUv[k * 4 + 2] = 1; wrapUv[k * 4 + 3] = k / WN; }
-    wrapG.setAttribute("position", new T.BufferAttribute(wrapPos, 3)); wrapG.setAttribute("uv", new T.BufferAttribute(wrapUv, 2)); wrapG.setIndex(wrapIdx); wrapG.computeVertexNormals();
-    var wrap = new T.Mesh(wrapG, satin); wrap.castShadow = wrap.receiveShadow = true; pack.add(wrap);
-    // свободный конец: несколько сегментов от точки касания к катушке
-    var TN = 16, tailPos = new Float32Array((TN + 1) * 6), tailIdx = [];
-    for (k = 0; k < TN; k++) tailIdx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
-    var tailUv = new Float32Array((TN + 1) * 4);
-    for (k = 0; k <= TN; k++) { tailUv[k * 4] = 0; tailUv[k * 4 + 1] = k / TN; tailUv[k * 4 + 2] = 1; tailUv[k * 4 + 3] = k / TN; }
-    var tailG = new T.BufferGeometry(); tailG.setAttribute("position", new T.BufferAttribute(tailPos, 3)); tailG.setAttribute("uv", new T.BufferAttribute(tailUv, 2)); tailG.setIndex(tailIdx);
-    var fade = new T.CanvasTexture(canvas(4, 64, function (x, w, h) {   // конец ленты растворяется, будто уходит к катушке за кадром
-      var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#fff"); g.addColorStop(.45, "#fff"); g.addColorStop(1, "#000");
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-    }));
-    fade.flipY = false;
-    var tailMat = satin.clone(); tailMat.transparent = true; tailMat.alphaMap = fade; tailMat.depthWrite = false;
-    var freeEnd = new T.Mesh(tailG, tailMat); pack.add(freeEnd);
-    function wind(p) {                     // p: 0 — ленты нет, 1 — оба витка уложены
-      var w = clamp(p) * 2, ax2 = w < 1 ? 0 : 1, f = ax2 ? w - 1 : w;
-      if (p >= 1) { ax2 = 1; f = 1; }
-      var laid = ax2 * (WN - 1) + Math.floor(f * (WN - 1));
-      wrapG.setDrawRange(0, Math.max(0, laid - ax2) * 6);
-      wrap.visible = p > 0;
-      var reach = (1 - sine(clamp((p - .9) / .1))) * (p > 0 ? 1 : 0);   // в конце катушка подходит вплотную
-      freeEnd.visible = reach > .01;
-      if (!freeEnd.visible) return;
-      var lift = .003 + ax2 * .0025, a0 = at3(ax2, ring(f, 0, lift)), a1 = at3(ax2, ring(f + .1 * reach, .55 * reach, lift));
-      for (var k = 0; k <= TN; k++) {
-        var u = k / TN, sag = Math.sin(u * Math.PI) * .03 * reach;
-        var x = lerp(a0[0], a1[0], u), y = lerp(a0[1], a1[1], u) - sag, z = lerp(a0[2], a1[2], u);
-        for (var e = 0; e < 2; e++) {
-          var j = (k * 2 + e) * 3, w2 = (e ? .5 : -.5) * RW;
-          tailPos[j] = x + (ax2 ? w2 : 0); tailPos[j + 1] = y; tailPos[j + 2] = z + (ax2 ? 0 : w2);
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("uv", new T.BufferAttribute(uv, 2)); g.setIndex(idx);
+      var m = new T.Mesh(g, satin); m.castShadow = m.receiveShadow = true; scene.add(m);
+      var hz = .0015 + ax * .003 + (s > 0 ? .0015 : 0);           // кто сверху на перекрёстке
+      var A = LW / 2 + .005, TOP = LIFT + YTOP + hz, Hs = TOP - .002, A2 = A + .05;   // концы заходят за центр и ложатся внахлёст
+      var pts = []; for (k = 0; k <= n; k++) pts.push([0, 0]);
+      function set(th1, th2, sag) {
+        // в плоскости (u — от центра наружу вдоль оси ленты, v — вверх)
+        var k = 0, i, q, bu = A, bv = .002 + hz * .3;
+        for (i = 0; i < FN; i++, k++) { q = i / FN; pts[k][0] = q * A; pts[k][1] = .002 + hz * .3; }     // под коробкой
+        var d1u = Math.cos(th1), d1v = Math.sin(th1), n1u = -d1v, n1v = d1u;                          // по боку
+        for (i = 0; i < FN; i++, k++) {
+          q = i / FN; var bow1 = Math.sin(q * Math.PI) * sag;
+          pts[k][0] = bu + d1u * Hs * q - n1u * bow1; pts[k][1] = bv + d1v * Hs * q - n1v * bow1;
         }
+        var cu = bu + d1u * Hs, cv = bv + d1v * Hs, a2 = th1 + th2, d2u = Math.cos(a2), d2v = Math.sin(a2), n2u = -d2v, n2v = d2u;
+        for (i = 0; i <= FN; i++, k++) {                                                              // через верх к центру
+          q = i / FN; var bow2 = Math.sin(q * Math.PI) * sag * .8 + q * q * sag * .6;
+          pts[k][0] = cu + d2u * A2 * q - n2u * bow2; pts[k][1] = cv + d2v * A2 * q - n2v * bow2;
+        }
+        for (k = 0; k <= n; k++) {
+          var u = pts[k][0] * s, v = pts[k][1];
+          for (var e = 0; e < 2; e++) {
+            var j = (k * 2 + e) * 3, w2 = (e ? .5 : -.5) * RW;
+            if (ax) { pos[j] = w2; pos[j + 1] = v; pos[j + 2] = u; } else { pos[j] = u; pos[j + 1] = v; pos[j + 2] = w2; }
+          }
+        }
+        g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
       }
-      tailG.attributes.position.needsUpdate = true; tailG.computeVertexNormals(); tailG.computeBoundingSphere();
+      var key = "";
+      flaps.push({ ax: ax, set: function (a, b, c) { var kk = a.toFixed(4) + b.toFixed(4) + c.toFixed(4); if (kk !== key) { key = kk; set(a, b, c); } } });
     }
+    flap(0, 1); flap(0, -1); flap(1, 1); flap(1, -1);
 
     /* ---------- бант из той же ленты ---------- */
     var bow = new T.Group(); bow.position.set(0, YTOP + .008, 0); bow.rotation.y = -.18; pack.add(bow);
@@ -393,14 +362,16 @@
       // 1.8–3.3 с: крышка закрывается на петле и мягко ложится
       var l = seg(tt, 1.8, 3.3);
       hinge.rotation.x = OPEN * (1 - (l < .7 ? .82 * quart(l / .7) : .82 + .18 * outQuint((l - .7) / .3)));
-      // 3.3–5.6 с: коробку чуть приподнимают, лента надевается и затягивается, коробку ставят обратно
-      var up = sine(seg(tt, 3.25, 3.9)) * (1 - sine(seg(tt, 5.6, 6.3)));
-      pack.position.y = up * .24;
-      blob.scale.setScalar(1 + up * .25); blob.material.opacity = 1 - up * .45;
-      var wp = seg(tt, 3.55, 5.75);                      // два витка, каждый плавно разгоняется и тормозит у центра
-      wind(wp < .5 ? sine(wp * 2) / 2 : .5 + sine((wp - .5) * 2) / 2);
+      // 3.3–5.7 с: концы ленты поднимаются по бокам, загибаются через верх и сходятся на крышке
+      pack.position.y = LIFT;                              // коробка стоит на ленте
+      flaps.forEach(function (f, k) {
+        var a0 = 3.3 + f.ax * 1.0 + (k % 2) * .12;
+        var u1 = sine(seg(tt, a0, a0 + .85)), u2 = sine(seg(tt, a0 + .6, a0 + 1.3));
+        var sag = .06 * Math.sin(Math.PI * seg(tt, a0, a0 + 1.3));     // слабина в движении, потом натяжение
+        f.set(u1 * Math.PI / 2, u2 * Math.PI / 2, sag);
+      });
       // 5.3–6.3 с: бант — хвосты выскальзывают, петли расправляются, узелок затягивается
-      var bt = seg(tt, 6.0, 7.0);
+      var bt = seg(tt, 5.75, 6.75);
       tails.forEach(function (f, k) { var u = sine(seg(bt, 0, .5)); f(1); f.mesh.visible = u > 0; f.mesh.scale.set(Math.max(1e-3, u), 1, Math.max(1e-3, u)); });
       loops.forEach(function (f, k) {
         var side = k < 2 ? 0 : 1, inner = k % 2, u = sine(seg(bt, .15 + side * .1 + inner * .12, .8 + side * .1 + inner * .1)); f(1); f.mesh.visible = u > 0;
@@ -408,7 +379,7 @@
       });
       var kn = sine(seg(bt, .45, .9)); knot.visible = kn > 0; knot.scale.set(.045 * kn + 1e-4, .1 * kn + 1e-4, .06 * kn + 1e-4);
       // 6.2–7.0 с: наклейка опускается и ложится
-      var st = seg(tt, 6.9, 7.7), se = outQuint(st);
+      var st = seg(tt, 6.6, 7.4), se = outQuint(st);
       sticker.visible = st > 0; stickerMat.opacity = sine(clamp(st * 2));
       sticker.position.y = YTOP + .004 + (1 - se) * .22;
       sticker.rotation.z = -.3 - (1 - se) * .5;
