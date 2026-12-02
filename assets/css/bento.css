@@ -1,0 +1,3 @@
+/* Бенто-коробка Moji в 3D (assets/js/bento.js): контейнер задаёт размер, холст его заполняет */
+.bento { position: relative; }
+.bento .bt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

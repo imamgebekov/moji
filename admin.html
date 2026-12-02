@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Фото в меню — Moji</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .adm { padding: 48px 0 140px; }
+  .adm h1 { font-size: clamp(32px, 5vw, 56px); }
+  .adm-lead { color: var(--muted); max-width: 62ch; margin: 18px 0 0; font-size: 17px; }
+  .adm-lead b { color: var(--ink); }
+  .adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 22px; margin-top: 40px; }
+  .adm-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; display: block; background: var(--sand); }
+  .adm-card select { width: 100%; margin-top: 12px; padding: 10px 12px; font: 500 15px/1.3 Manrope, sans-serif;
+    border: 1px solid var(--sand); border-radius: 2px; background: var(--cream-light); color: var(--ink); }
+  .adm-card .adm-price { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: var(--muted); min-height: 20px; }
+  .adm-card .adm-price b { color: var(--blue); font-weight: 600; }
+  .adm-card label { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; color: var(--muted); }
+  .adm-card.is-off img { opacity: .45; }
+  .adm-bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--cream-light); padding: 14px 0; z-index: 50; }
+  .adm-bar .wrap { display: flex; gap: 14px 24px; align-items: center; flex-wrap: wrap; }
+  .adm-bar p { margin: 0; font-size: 14px; opacity: .8; flex: 1 1 260px; }
+  .adm-bar .btn { margin: 0; }
+  .adm-steps { margin: 28px 0 0; padding-left: 22px; max-width: 70ch; line-height: 1.6; }
+  .adm-steps a { color: var(--blue); }
+  .adm-note { color: #b0413e; font-size: 13px; min-height: 18px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<main class="adm">
+  <div class="wrap">
+    <h1>Фото в меню</h1>
+    <p class="adm-lead">Служебная страница, в меню сайта её нет. Под каждым фото выберите десерт из прайса: название и цена подставятся сами. Галочка «На главной» показывает десерт в витрине на главной (лучше 4 штуки).</p>
+    <ol class="adm-steps">
+      <li>Выберите десерт под каждым фото и нажмите внизу <b>«Скачать файл меню»</b>. Скачается <b>menu-data.js</b>.</li>
+      <li>Нажмите <b>«Загрузить на GitHub»</b>, перетащите этот файл в окно и нажмите зелёную кнопку <b>Commit changes</b>.</li>
+      <li>Через 1–2 минуты фото появятся на сайте.</li>
+    </ol>
+    <div class="adm-grid" id="adm-grid"></div>
+  </div>
+</main>
+<div class="adm-bar">
+  <div class="wrap">
+    <p id="adm-status">Ничего не изменено.</p>
+    <button class="btn btn-cream" type="button" id="adm-save">Скачать файл меню</button>
+    <a class="link link-cream" id="adm-upload" href="https://github.com/imamgebekov/moji/upload/claude/project-thread-rao7l0/assets/js" target="_blank" rel="noopener">Загрузить на GitHub</a>
+  </div>
+</div>
+<script src="assets/js/menu-data.js?v=live"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
