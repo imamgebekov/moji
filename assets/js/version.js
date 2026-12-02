@@ -1,1 +1,1 @@
-window.MOJI_V = "202612011514";
+window.MOJI_V = "202612020815";
