@@ -2,7 +2,7 @@
   "use strict";
 
   var C = window.MOJI_CONTACTS || {};
-  var MENU = window.MENU || [];
+  var MENU = (window.MENU || []).filter(function (m) { return !m.hidden; }); // скрытые в админке не показываем
   var CATS = window.CATEGORIES || {};
 
   function rub(n) {
@@ -22,12 +22,14 @@
     var visual = item.photo
       ? '<img src="' + esc(item.photo) + (window.MOJI_V ? "?v=" + window.MOJI_V : "") + '" alt="" loading="lazy" decoding="async">'
       : '<span class="no-photo"><img src="assets/img/logo-mark.svg" alt=""></span>';
-    var order = waLink("Здравствуйте! Хочу заказать: " + item.name);
-    var desc = [item.desc, item.unit ? "Цена за " + item.unit : ""].filter(Boolean).join(". ");
+    var out = !!item.soldout;
+    var order = waLink("Здравствуйте! Хочу заказать" + (out ? " заранее" : "") + ": " + item.name);
+    var desc = [out ? "Сегодня закончился, можно заказать заранее" : "", item.desc, item.unit ? "Цена за " + item.unit : ""].filter(Boolean).join(". ");
     if (desc) desc += ".";
     return (
-      '<a class="dish" href="' + order + '" target="_blank" rel="noopener">' +
-      '<span class="dish-photo">' + visual + '<span class="dish-cta">Заказать в WhatsApp</span></span>' +
+      '<a class="dish' + (out ? " is-out" : "") + '" href="' + order + '" target="_blank" rel="noopener">' +
+      '<span class="dish-photo">' + visual + (out ? '<span class="dish-flag">Сегодня нет</span>' : "") +
+      '<span class="dish-cta">' + (out ? "Заказать заранее" : "Заказать в WhatsApp") + "</span></span>" +
       '<span class="dish-line"><span class="dish-name">' + esc(item.name) + '</span><span class="dots" aria-hidden="true"></span>' +
       '<span class="price">' + rub(item.price) + "</span></span>" +
       (desc ? '<span class="dish-desc">' + esc(desc) + "</span>" : "") +
@@ -37,7 +39,7 @@
 
   var showcase = document.getElementById("showcase");
   if (showcase) {
-    showcase.innerHTML = MENU.filter(function (m) { return m.featured; }).slice(0, 4).map(card).join("");
+    showcase.innerHTML = MENU.filter(function (m) { return m.featured && !m.soldout; }).slice(0, 4).map(card).join("");
   }
 
   /* ---------- Меню с категориями ---------- */
@@ -142,6 +144,25 @@
     a.href = "tel:+" + C.whatsapp;
     a.textContent = C.phoneDisplay;
   });
+  // адрес, часы, Instagram и карта тоже берутся из menu-data.js (их правят в админке)
+  var info = {
+    address: C.address && esc(C.address) + (C.entrance ? "<br>" + esc(C.entrance) : ""),
+    hours: C.hours && esc(C.hours),
+    short: C.hours && esc([C.addressShort || C.address, C.hours].filter(Boolean).join(". ")),
+  };
+  document.querySelectorAll("[data-info]").forEach(function (el) {
+    var v = info[el.getAttribute("data-info")];
+    if (v) el.innerHTML = v;
+  });
+  if (C.instagram) document.querySelectorAll("[data-instagram]").forEach(function (a) { a.href = C.instagram; });
+  if (C.address) {
+    var q = encodeURIComponent(C.address);
+    document.querySelectorAll("a[data-map]").forEach(function (a) { a.href = "https://yandex.ru/maps/?text=" + q; });
+    document.querySelectorAll("iframe[data-map]").forEach(function (f) {
+      var src = "https://yandex.ru/map-widget/v1/?text=" + q + "&z=16";
+      if (f.src !== src) f.src = src;
+    });
+  }
 
 
   /* ---------- Заявка для заведения → WhatsApp ---------- */

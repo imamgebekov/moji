@@ -426,3 +426,10 @@ p { margin: 0; }
   .glass-stage { width: min(88vw, 340px); aspect-ratio: 4 / 3; justify-self: center; }
   .glass-lens { width: 52%; }
 }
+
+/* ---------- «Сегодня нет» — отмечается в админке ---------- */
+.dish.is-out .dish-photo img { filter: grayscale(.55); opacity: .7; }
+.dish-flag {
+  position: absolute; top: 18%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 8px 14px; background: var(--cream-light); color: var(--ink); font: 400 12px/1 var(--display); letter-spacing: .02em;
+}

@@ -4,52 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Фото в меню — Moji</title>
+<title>Админка — Moji</title>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
-<style>
-  .adm { padding: 48px 0 140px; }
-  .adm h1 { font-size: clamp(32px, 5vw, 56px); }
-  .adm-lead { color: var(--muted); max-width: 62ch; margin: 18px 0 0; font-size: 17px; }
-  .adm-lead b { color: var(--ink); }
-  .adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 22px; margin-top: 40px; }
-  .adm-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; display: block; background: var(--sand); }
-  .adm-card select { width: 100%; margin-top: 12px; padding: 10px 12px; font: 500 15px/1.3 Manrope, sans-serif;
-    border: 1px solid var(--sand); border-radius: 2px; background: var(--cream-light); color: var(--ink); }
-  .adm-card .adm-price { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: var(--muted); min-height: 20px; }
-  .adm-card .adm-price b { color: var(--blue); font-weight: 600; }
-  .adm-card label { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; color: var(--muted); }
-  .adm-card.is-off img { opacity: .45; }
-  .adm-bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--cream-light); padding: 14px 0; z-index: 50; }
-  .adm-bar .wrap { display: flex; gap: 14px 24px; align-items: center; flex-wrap: wrap; }
-  .adm-bar p { margin: 0; font-size: 14px; opacity: .8; flex: 1 1 260px; }
-  .adm-bar .btn { margin: 0; }
-  .adm-steps { margin: 28px 0 0; padding-left: 22px; max-width: 70ch; line-height: 1.6; }
-  .adm-steps a { color: var(--blue); }
-  .adm-note { color: #b0413e; font-size: 13px; min-height: 18px; margin-top: 4px; }
-</style>
+<link rel="stylesheet" href="assets/css/admin.css">
 </head>
 <body>
-<main class="adm">
-  <div class="wrap">
-    <h1>Фото в меню</h1>
-    <p class="adm-lead">Служебная страница, в меню сайта её нет. Под каждым фото выберите десерт из прайса: название и цена подставятся сами. Галочка «На главной» показывает десерт в витрине на главной (лучше 4 штуки).</p>
-    <ol class="adm-steps">
-      <li>Выберите десерт под каждым фото и нажмите внизу <b>«Скачать файл меню»</b>. Скачается <b>menu-data.js</b>.</li>
-      <li>Нажмите <b>«Загрузить на GitHub»</b>, перетащите этот файл в окно и нажмите зелёную кнопку <b>Commit changes</b>.</li>
-      <li>Через 1–2 минуты фото появятся на сайте.</li>
-    </ol>
-    <div class="adm-grid" id="adm-grid"></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="top-brand" href="./" target="_blank" rel="noopener" title="Открыть сайт"><img src="assets/img/logo-mark.svg" alt="Moji"><span>админка</span></a>
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button type="button" role="tab" data-tab="menu" aria-selected="true">Меню</button>
+      <button type="button" role="tab" data-tab="cats" aria-selected="false">Категории</button>
+      <button type="button" role="tab" data-tab="info" aria-selected="false">Контакты</button>
+    </nav>
+    <button type="button" class="who" id="who">Войти</button>
   </div>
+</header>
+
+<main class="page">
+  <!-- Меню -->
+  <section data-pane="menu">
+    <div class="pane-head">
+      <div>
+        <h1>Меню</h1>
+        <p class="hint">Нажмите на десерт, чтобы изменить название, цену или фото. Переключатель «Сегодня нет» — для того, что закончилось.</p>
+      </div>
+      <button type="button" class="btn" id="add-item">+ Добавить десерт</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Поиск по названию" aria-label="Поиск по названию">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="items"></div>
+  </section>
+
+  <!-- Категории -->
+  <section data-pane="cats" hidden>
+    <div class="pane-head">
+      <div>
+        <h1>Категории</h1>
+        <p class="hint">Это вкладки в меню на сайте. Порядок здесь — порядок на сайте.</p>
+      </div>
+      <button type="button" class="btn" id="add-cat">+ Добавить категорию</button>
+    </div>
+    <div id="cats"></div>
+  </section>
+
+  <!-- Контакты -->
+  <section data-pane="info" hidden>
+    <div class="pane-head">
+      <div>
+        <h1>Контакты</h1>
+        <p class="hint">Меняются сразу на всех страницах: в шапке, подвале, на карте и в кнопках WhatsApp.</p>
+      </div>
+    </div>
+    <form class="form" id="info-form" autocomplete="off">
+      <label>Телефон, как его видят на сайте<input name="phoneDisplay" placeholder="+7 988 777-05-12"></label>
+      <label>Номер WhatsApp, только цифры<input name="whatsapp" inputmode="numeric" placeholder="79887770512"><small>Начинается с 7, без плюса и пробелов. На него приходят заказы.</small></label>
+      <label>Адрес<input name="address" placeholder="Махачкала, ул. Хизроева, 68а/1"><small>По этому адресу строится карта.</small></label>
+      <label>Как пройти<input name="entrance" placeholder="вход с Агасиева, 31а"><small>Вторая строка под адресом, можно оставить пустой.</small></label>
+      <label>Короткий адрес для первого экрана<input name="addressShort" placeholder="Хизроева, 68а/1"></label>
+      <label>Часы работы<input name="hours" placeholder="Каждый день с 9:00 до 21:00"></label>
+      <label>Instagram, ссылка<input name="instagram" type="url" placeholder="https://www.instagram.com/bkry.moji/"></label>
+    </form>
+  </section>
 </main>
-<div class="adm-bar">
-  <div class="wrap">
-    <p id="adm-status">Ничего не изменено.</p>
-    <button class="btn btn-cream" type="button" id="adm-save">Скачать файл меню</button>
-    <a class="link link-cream" id="adm-upload" href="https://github.com/imamgebekov/moji/upload/claude/project-thread-rao7l0/assets/js" target="_blank" rel="noopener">Загрузить на GitHub</a>
+
+<!-- Нижняя панель: публикация -->
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <p id="bar-text">Изменений нет.</p>
+    <button type="button" class="link" id="undo-all" hidden>Отменить всё</button>
+    <button type="button" class="btn btn-light" id="publish" disabled>Опубликовать на сайте</button>
   </div>
 </div>
+
+<!-- Окно: десерт -->
+<dialog class="modal" id="item-modal">
+  <form method="dialog" class="modal-in" id="item-form" autocomplete="off">
+    <div class="modal-head"><h2 id="item-title">Десерт</h2><button class="x" value="cancel" aria-label="Закрыть">×</button></div>
+    <div class="item-grid">
+      <div class="photo-box">
+        <div class="photo-prev" id="photo-prev"></div>
+        <div class="photo-acts">
+          <label class="btn btn-ghost">Загрузить фото<input type="file" accept="image/*" id="photo-file" hidden></label>
+          <button type="button" class="btn btn-ghost" id="photo-pick">Выбрать из загруженных</button>
+          <button type="button" class="link" id="photo-clear">Убрать фото</button>
+        </div>
+        <div class="picker" id="picker" hidden></div>
+      </div>
+      <div class="fields">
+        <label>Название<input name="name" required placeholder="Торт «Медовик»"></label>
+        <label>Категория<select name="category"></select></label>
+        <div class="row2">
+          <label>Цена, ₽<input name="price" type="number" min="0" step="10" inputmode="numeric" required></label>
+          <label>Цена за<input name="unit" list="units" placeholder="торт"></label>
+        </div>
+        <datalist id="units"><option value="торт"><option value="шт"><option value="кг"><option value="тарт"><option value="рулет"><option value="пирог"><option value="100 г"></datalist>
+        <label>Описание<textarea name="desc" rows="3" placeholder="Необязательно: состав, вес, на сколько гостей"></textarea></label>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" name="featured"><span></span>Показывать на главной</label>
+          <label class="tg"><input type="checkbox" name="soldout"><span></span>Сегодня нет (можно заказать заранее)</label>
+          <label class="tg"><input type="checkbox" name="hidden"><span></span>Скрыть с сайта</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="link danger" id="item-del">Удалить десерт</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost" value="cancel">Отмена</button>
+      <button class="btn" value="ok" id="item-ok">Готово</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Окно: категория -->
+<dialog class="modal modal-sm" id="cat-modal">
+  <form method="dialog" class="modal-in" id="cat-form" autocomplete="off">
+    <div class="modal-head"><h2 id="cat-title">Категория</h2><button class="x" value="cancel" aria-label="Закрыть">×</button></div>
+    <label>Название вкладки<input name="name" required placeholder="Печенье"></label>
+    <p class="hint" id="cat-note"></p>
+    <div class="modal-foot">
+      <button type="button" class="link danger" id="cat-del">Удалить категорию</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost" value="cancel">Отмена</button>
+      <button class="btn" value="ok">Готово</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Окно: вход -->
+<dialog class="modal modal-sm" id="login-modal">
+  <form method="dialog" class="modal-in" id="login-form" autocomplete="off">
+    <div class="modal-head"><h2>Вход</h2><button class="x" value="cancel" aria-label="Закрыть">×</button></div>
+    <p class="hint">Сайт хранится на GitHub, поэтому вход — по ключу доступа GitHub. Его нужно сделать один раз, дальше этот браузер его помнит.</p>
+    <ol class="steps">
+      <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">страницу нового ключа</a> (под своим аккаунтом GitHub).</li>
+      <li>Название любое, например «Moji админка». Срок: <b>No expiration</b> или год.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>moji</b>.</li>
+      <li>Permissions → Repository permissions: <b>Contents</b> → <b>Read and write</b>. Если есть <b>Pages</b>, поставьте <b>Read-only</b>.</li>
+      <li>Нажмите <b>Generate token</b>, скопируйте ключ (начинается с <code>github_pat_</code>) и вставьте сюда.</li>
+    </ol>
+    <label>Ключ доступа<input name="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label>
+    <p class="err" id="login-err" hidden></p>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button class="btn btn-ghost" value="cancel">Отмена</button>
+      <button class="btn" value="ok" id="login-ok">Войти</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Окно: подтверждение -->
+<dialog class="modal modal-sm" id="ask-modal">
+  <form method="dialog" class="modal-in">
+    <div class="modal-head"><h2 id="ask-title"></h2></div>
+    <p class="hint" id="ask-text"></p>
+    <div class="modal-foot">
+      <span class="grow"></span>
+      <button class="btn btn-ghost" value="no" id="ask-no">Отмена</button>
+      <button class="btn" value="yes" id="ask-yes">Да</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="assets/js/menu-data.js?v=live"></script>
 <script src="assets/js/admin.js"></script>
 </body>
